@@ -1,0 +1,126 @@
+{
+  "source": {
+    "dataset": "UCI Machine Learning Repository #502 Online Retail II",
+    "url": "https://archive.ics.uci.edu/dataset/502/online+retail+ii",
+    "sheets": [
+      "Year 2009-2010",
+      "Year 2010-2011"
+    ],
+    "raw_rows": 1067371,
+    "date_min": "2009-12-01 07:45:00",
+    "date_max": "2011-12-09 12:50:00"
+  },
+  "funnel": [
+    {
+      "step": "① 原始明细（两个工作表合并）",
+      "removed": 0,
+      "left": 1067371,
+      "note": "UCI Online Retail II，2009-12-01 ~ 2011-12-09",
+      "branch": false
+    },
+    {
+      "step": "② 删除完全重复行",
+      "removed": 12133,
+      "left": 1055238,
+      "note": "全字段一致的导出重复，保留首条",
+      "branch": false
+    },
+    {
+      "step": "③ 移除非商品行",
+      "removed": 6874,
+      "left": 1048364,
+      "note": "POST/D/M/BANK CHARGES/ADJUST 等费用与调整行，不计入商品销售",
+      "branch": false
+    },
+    {
+      "step": "④ 剔除单价≤0 的行",
+      "removed": 5825,
+      "left": 1042539,
+      "note": "单价 0 元多为赠品/调整，负价多为坏账；其中 3,189 行是零价负数量库存调整，不构成有金额的退货",
+      "branch": false
+    },
+    {
+      "step": "⑤ 拆出取消单（C 开头）",
+      "removed": 18223,
+      "left": 1024316,
+      "note": "整单撤销，计入退货侧，不参与销售口径",
+      "branch": false
+    },
+    {
+      "step": "⑥ 拆出负数量退货行",
+      "removed": 0,
+      "left": 1024316,
+      "note": "非 C 单的负数量，按退货处理",
+      "branch": false
+    },
+    {
+      "step": "⑦ 有效销售明细",
+      "removed": 0,
+      "left": 1024316,
+      "note": "Quantity>0 且单价>0 且非取消单；数量异常阈值 500 件（P99.9）仅标注",
+      "branch": false
+    },
+    {
+      "step": "⑧ 退货明细（旁支）",
+      "removed": 0,
+      "left": 18223,
+      "note": "取消单 + 负数量行；退货金额按 |数量|×单价 计，不从销售链里扣减",
+      "branch": true
+    }
+  ],
+  "field_profile": {
+    "missing_customer_id_rows": 243007,
+    "missing_customer_id_rate": 0.2277,
+    "missing_description_rows": 4382,
+    "duplicate_rows": 12133,
+    "negative_qty_rows": 22950,
+    "cancelled_invoice_rows": 19494,
+    "zero_or_negative_price_rows": 6207,
+    "non_product_rows": 6874
+  },
+  "sales": {
+    "rows": 1024316,
+    "revenue": 20043897.67,
+    "invoices": 39516,
+    "customers": 5852,
+    "skus": 4895,
+    "countries": 43,
+    "date_min": "2009-12-01 07:45:00",
+    "date_max": "2011-12-09 12:50:00",
+    "revenue_per_order": 507.23,
+    "anonymous_revenue_share": 0.1334,
+    "big_qty_threshold": 500.0,
+    "big_revenue_threshold": 22775.93,
+    "big_order_count": 16,
+    "big_order_revenue_share": 0.037,
+    "category_matched_rate": 0.8581,
+    "other_category_share": 0.1419
+  },
+  "returns": {
+    "rows": 18223,
+    "amount": 723345.5,
+    "cancelled_rows": 18223,
+    "negative_rows": 0,
+    "zero_price_negative_rows": 3189,
+    "return_amount_rate": 0.0361,
+    "customers": 2444
+  },
+  "rfm": {
+    "snapshot_date": "2011-12-10",
+    "customers": 5852,
+    "segment_counts": {
+      "一般挽留客户": 2432,
+      "重要价值客户": 1260,
+      "一般发展客户": 792,
+      "重要保持客户": 594,
+      "重要挽留客户": 324,
+      "重要发展客户": 163,
+      "一般保持客户": 152,
+      "一般价值客户": 135
+    },
+    "repeat_rate": 0.7235,
+    "median_recency_days": 95.0,
+    "median_frequency": 3.0,
+    "median_monetary": 873.95
+  }
+}

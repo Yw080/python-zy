@@ -1,0 +1,422 @@
+{
+  "generated_at": "2026-12-07T19:49:54+08:00",
+  "coverage": {
+    "start": "2010-12-01",
+    "end": "2011-12-09",
+    "rows": 399654,
+    "orders": 18402,
+    "customers": 4334,
+    "products": 3659,
+    "countries": 37
+  },
+  "overall": {
+    "revenue_gbp": 8736675.79,
+    "return_amount_gbp": 471750.71,
+    "net_revenue_gbp": 8264925.08,
+    "return_rate_pct": 5.4,
+    "aov_gbp": 474.77,
+    "repeat_customer_rate_pct": 65.27,
+    "peak_month": "2011-11",
+    "top_return_country": "United Kingdom",
+    "top_return_country_amount": 440309.74,
+    "top_return_product": "PAPER CRAFT , LITTLE BIRDIE",
+    "top_return_product_code": "23843",
+    "top_return_product_amount": 168469.6
+  },
+  "default_window": {
+    "start": "2011-09-11",
+    "end": "2011-12-09",
+    "revenue_gbp": 3377206.03,
+    "return_amount_gbp": 253503.92,
+    "net_revenue_gbp": 3123702.11,
+    "orders": 6575,
+    "customers": 2885,
+    "return_rate_pct": 7.51
+  },
+  "monthly": [
+    {
+      "month": "2010-12",
+      "revenue_gbp": 565199.56,
+      "return_amount_gbp": 17305.64,
+      "return_rate_pct": 3.06,
+      "orders": 1394
+    },
+    {
+      "month": "2011-01",
+      "revenue_gbp": 562682.91,
+      "return_amount_gbp": 91252.57,
+      "return_rate_pct": 16.22,
+      "orders": 983
+    },
+    {
+      "month": "2011-02",
+      "revenue_gbp": 442293.59,
+      "return_amount_gbp": 8275.42,
+      "return_rate_pct": 1.87,
+      "orders": 992
+    },
+    {
+      "month": "2011-03",
+      "revenue_gbp": 583143.85,
+      "return_amount_gbp": 10005.8,
+      "return_rate_pct": 1.72,
+      "orders": 1312
+    },
+    {
+      "month": "2011-04",
+      "revenue_gbp": 454440.88,
+      "return_amount_gbp": 33313.11,
+      "return_rate_pct": 7.33,
+      "orders": 1139
+    },
+    {
+      "month": "2011-05",
+      "revenue_gbp": 659227.64,
+      "return_amount_gbp": 8928.25,
+      "return_rate_pct": 1.35,
+      "orders": 1544
+    },
+    {
+      "month": "2011-06",
+      "revenue_gbp": 653264.92,
+      "return_amount_gbp": 12635.71,
+      "return_rate_pct": 1.93,
+      "orders": 1390
+    },
+    {
+      "month": "2011-07",
+      "revenue_gbp": 591603.79,
+      "return_amount_gbp": 11389.06,
+      "return_rate_pct": 1.93,
+      "orders": 1321
+    },
+    {
+      "month": "2011-08",
+      "revenue_gbp": 635514.38,
+      "return_amount_gbp": 22909.25,
+      "return_rate_pct": 3.6,
+      "orders": 1267
+    },
+    {
+      "month": "2011-09",
+      "revenue_gbp": 938752.63,
+      "return_amount_gbp": 16943.89,
+      "return_rate_pct": 1.8,
+      "orders": 1739
+    },
+    {
+      "month": "2011-10",
+      "revenue_gbp": 1002326.56,
+      "return_amount_gbp": 41284.07,
+      "return_rate_pct": 4.12,
+      "orders": 1903
+    },
+    {
+      "month": "2011-11",
+      "revenue_gbp": 1135997.0,
+      "return_amount_gbp": 23431.88,
+      "return_rate_pct": 2.06,
+      "orders": 2642
+    },
+    {
+      "month": "2011-12",
+      "revenue_gbp": 512228.08,
+      "return_amount_gbp": 174076.06,
+      "return_rate_pct": 33.98,
+      "orders": 776
+    }
+  ],
+  "top_return_countries": [
+    {
+      "country": "United Kingdom",
+      "country_cn": "英国",
+      "revenue_gbp": 7242303.47,
+      "return_amount_gbp": 440309.74,
+      "return_rate_pct": 6.08,
+      "orders": 16579
+    },
+    {
+      "country": "Ireland",
+      "country_cn": "爱尔兰",
+      "revenue_gbp": 257013.12,
+      "return_amount_gbp": 10280.65,
+      "return_rate_pct": 4.0,
+      "orders": 256
+    },
+    {
+      "country": "Germany",
+      "country_cn": "德国",
+      "revenue_gbp": 205381.15,
+      "return_amount_gbp": 4761.49,
+      "return_rate_pct": 2.32,
+      "orders": 443
+    },
+    {
+      "country": "Spain",
+      "country_cn": "西班牙",
+      "revenue_gbp": 55706.56,
+      "return_amount_gbp": 3959.91,
+      "return_rate_pct": 7.11,
+      "orders": 88
+    },
+    {
+      "country": "France",
+      "country_cn": "法国",
+      "revenue_gbp": 183801.94,
+      "return_amount_gbp": 2416.4,
+      "return_rate_pct": 1.31,
+      "orders": 379
+    },
+    {
+      "country": "Japan",
+      "country_cn": "日本",
+      "revenue_gbp": 37416.37,
+      "return_amount_gbp": 1996.58,
+      "return_rate_pct": 5.34,
+      "orders": 19
+    },
+    {
+      "country": "United States",
+      "country_cn": "美国",
+      "revenue_gbp": 3580.39,
+      "return_amount_gbp": 1849.47,
+      "return_rate_pct": 51.66,
+      "orders": 5
+    },
+    {
+      "country": "Sweden",
+      "country_cn": "瑞典",
+      "revenue_gbp": 36828.83,
+      "return_amount_gbp": 1662.42,
+      "return_rate_pct": 4.51,
+      "orders": 34
+    },
+    {
+      "country": "Australia",
+      "country_cn": "澳大利亚",
+      "revenue_gbp": 138103.81,
+      "return_amount_gbp": 1181.31,
+      "return_rate_pct": 0.86,
+      "orders": 56
+    },
+    {
+      "country": "Switzerland",
+      "country_cn": "瑞士",
+      "revenue_gbp": 52441.95,
+      "return_amount_gbp": 582.55,
+      "return_rate_pct": 1.11,
+      "orders": 47
+    },
+    {
+      "country": "Italy",
+      "country_cn": "意大利",
+      "revenue_gbp": 15820.24,
+      "return_amount_gbp": 543.9,
+      "return_rate_pct": 3.44,
+      "orders": 35
+    },
+    {
+      "country": "Netherlands",
+      "country_cn": "荷兰",
+      "revenue_gbp": 283889.34,
+      "return_amount_gbp": 409.8,
+      "return_rate_pct": 0.14,
+      "orders": 93
+    }
+  ],
+  "top_return_products": [
+    {
+      "code": "23843",
+      "description": "PAPER CRAFT , LITTLE BIRDIE",
+      "revenue_gbp": 168469.6,
+      "return_amount_gbp": 168469.6,
+      "return_rate_pct": 100.0,
+      "net_revenue_gbp": 0.0
+    },
+    {
+      "code": "23166",
+      "description": "MEDIUM CERAMIC TOP STORAGE JAR",
+      "revenue_gbp": 81416.73,
+      "return_amount_gbp": 77479.64,
+      "return_rate_pct": 95.16,
+      "net_revenue_gbp": 3937.09
+    },
+    {
+      "code": "22423",
+      "description": "REGENCY CAKESTAND 3 TIER",
+      "revenue_gbp": 142264.75,
+      "return_amount_gbp": 9697.05,
+      "return_rate_pct": 6.82,
+      "net_revenue_gbp": 132567.7
+    },
+    {
+      "code": "85123A",
+      "description": "WHITE HANGING HEART T-LIGHT HOLDER",
+      "revenue_gbp": 100392.1,
+      "return_amount_gbp": 6624.3,
+      "return_rate_pct": 6.6,
+      "net_revenue_gbp": 93767.8
+    },
+    {
+      "code": "85123A",
+      "description": "CREAM HANGING HEART T-LIGHT HOLDER",
+      "revenue_gbp": 155.35,
+      "return_amount_gbp": 6624.3,
+      "return_rate_pct": 4264.11,
+      "net_revenue_gbp": -6468.95
+    },
+    {
+      "code": "21108",
+      "description": "FAIRY CAKE FLANNEL ASSORTED COLOUR",
+      "revenue_gbp": 17291.57,
+      "return_amount_gbp": 6591.42,
+      "return_rate_pct": 38.12,
+      "net_revenue_gbp": 10700.15
+    },
+    {
+      "code": "23113",
+      "description": "PANTRY CHOPPING BOARD",
+      "revenue_gbp": 5695.86,
+      "return_amount_gbp": 4803.06,
+      "return_rate_pct": 84.33,
+      "net_revenue_gbp": 892.8
+    },
+    {
+      "code": "48185",
+      "description": "DOORMAT FAIRY CAKE",
+      "revenue_gbp": 21171.79,
+      "return_amount_gbp": 4554.9,
+      "return_rate_pct": 21.51,
+      "net_revenue_gbp": 16616.89
+    },
+    {
+      "code": "21175",
+      "description": "GIN + TONIC DIET METAL SIGN",
+      "revenue_gbp": 24944.88,
+      "return_amount_gbp": 3775.33,
+      "return_rate_pct": 15.13,
+      "net_revenue_gbp": 21169.55
+    },
+    {
+      "code": "21175",
+      "description": "GIN AND TONIC DIET METAL SIGN",
+      "revenue_gbp": 1118.46,
+      "return_amount_gbp": 3775.33,
+      "return_rate_pct": 337.55,
+      "net_revenue_gbp": -2656.87
+    },
+    {
+      "code": "47566B",
+      "description": "TEA TIME PARTY BUNTING",
+      "revenue_gbp": 10430.4,
+      "return_amount_gbp": 3692.95,
+      "return_rate_pct": 35.41,
+      "net_revenue_gbp": 6737.45
+    },
+    {
+      "code": "22273",
+      "description": "FELTCRAFT DOLL MOLLY",
+      "revenue_gbp": 11748.24,
+      "return_amount_gbp": 3512.65,
+      "return_rate_pct": 29.9,
+      "net_revenue_gbp": 8235.59
+    }
+  ],
+  "rfm": {
+    "snapshot_date": "2011-12-10",
+    "thresholds": {
+      "recency_days_median": 50.0,
+      "frequency_median": 2.0,
+      "monetary_gbp_median": 662.57
+    },
+    "definition": {
+      "重要价值客户": "近期购买、频次高、金额高，是核心 VIP 客群。",
+      "重要保持客户": "高价值但近期未购买，需要重点唤醒。",
+      "重要发展客户": "高金额但频次偏低，具备提升复购的空间。",
+      "重要挽留客户": "高金额但久未购买且频次低，存在流失风险。",
+      "一般价值客户": "近期活跃、频次高但金额有限，适合提升客单。",
+      "一般保持客户": "频次高但近期沉默，适合低成本触达。",
+      "一般发展客户": "近期有购买但频次和金额均偏低，处于培育期。",
+      "一般挽留客户": "三项指标均偏低，建议控制营销成本。"
+    },
+    "segments": [
+      {
+        "Segment": "重要价值客户",
+        "customers": 1424,
+        "revenue": 6664545.52,
+        "avg_monetary": 4680.16,
+        "avg_frequency": 8.76,
+        "revenue_share_pct": 76.28
+      },
+      {
+        "Segment": "重要保持客户",
+        "customers": 597,
+        "revenue": 1110614.19,
+        "avg_monetary": 1860.33,
+        "avg_frequency": 4.02,
+        "revenue_share_pct": 12.71
+      },
+      {
+        "Segment": "重要发展客户",
+        "customers": 23,
+        "revenue": 32048.83,
+        "avg_monetary": 1393.43,
+        "avg_frequency": 1.0,
+        "revenue_share_pct": 0.37
+      },
+      {
+        "Segment": "重要挽留客户",
+        "customers": 123,
+        "revenue": 244293.41,
+        "avg_monetary": 1986.13,
+        "avg_frequency": 1.0,
+        "revenue_share_pct": 2.8
+      },
+      {
+        "Segment": "一般价值客户",
+        "customers": 381,
+        "revenue": 161378.23,
+        "avg_monetary": 423.56,
+        "avg_frequency": 2.55,
+        "revenue_share_pct": 1.85
+      },
+      {
+        "Segment": "一般保持客户",
+        "customers": 427,
+        "revenue": 173531.95,
+        "avg_monetary": 406.4,
+        "avg_frequency": 2.45,
+        "revenue_share_pct": 1.99
+      },
+      {
+        "Segment": "一般发展客户",
+        "customers": 342,
+        "revenue": 92277.85,
+        "avg_monetary": 269.82,
+        "avg_frequency": 1.0,
+        "revenue_share_pct": 1.06
+      },
+      {
+        "Segment": "一般挽留客户",
+        "customers": 1017,
+        "revenue": 257985.81,
+        "avg_monetary": 253.67,
+        "avg_frequency": 1.0,
+        "revenue_share_pct": 2.95
+      }
+    ],
+    "repeat_customer_rate_pct": 65.27
+  },
+  "return_kinds": [
+    {
+      "kind": "取消单",
+      "rows": 8506,
+      "amount_gbp": 471750.71
+    },
+    {
+      "kind": "负数量调整",
+      "rows": 0,
+      "amount_gbp": -0.0
+    }
+  ]
+}

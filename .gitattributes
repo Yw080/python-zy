@@ -1,0 +1,21 @@
+# 换行符：仓库内统一 LF，Windows 检出时按类型处理
+* text=auto eol=lf
+
+# 代码与文档
+*.py   text diff=python eol=lf
+*.md   text eol=lf
+*.toml text eol=lf
+*.csv  text eol=lf
+*.json text eol=lf
+*.bat  text eol=crlf
+
+# 二进制：不做 diff、不尝试文本转换
+*.parquet binary
+*.xlsx    binary
+*.zip     binary
+*.png     binary
+*.html    -text
+
+# 语言统计豁免
+data/**     linguist-vendored
+legacy_echarts/** linguist-vendored

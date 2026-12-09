@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="退货与履约风险驾驶舱：从 399,654 行在线零售交易中定位退货损耗、风险商品与市场结构。">
+  <title>退货与履约风险驾驶舱 · Return Risk Cockpit</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231F5AA6'/%3E%3Ctext x='16' y='21' font-size='12' font-family='Arial' fill='white' text-anchor='middle'%3ERR%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div id="loading-bar" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="返回驾驶舱首页">
+        <span class="brand-mark">RR</span>
+        <span class="brand-text">
+          <strong>退货风险驾驶舱</strong>
+          <em>RETURN &amp; FULFILMENT RISK</em>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="页面操作">
+        <span class="topnav-meta" id="topnav-generated">—</span>
+        <button type="button" class="ghost-btn" id="method-btn">数据口径</button>
+        <a class="ghost-btn" href="reports/return_risk_report.html" target="_blank" rel="noopener">静态报告</a>
+        <button type="button" class="icon-btn" id="refresh-btn" title="重新请求当前窗口" aria-label="刷新数据">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- 首屏：叙事 + 观察窗 -->
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow">EXHIBIT 02 · RETURN &amp; FULFILMENT RISK · 2010.12 — 2011.12</p>
+        <h1 id="page-title">退货不是噪声，<br><span class="accent">是利润的漏点。</span></h1>
+        <p class="lede">
+          把 399,654 行交易拆成销售与退货两本账：先看损耗发生在哪个市场、哪个价格带、哪个时段，
+          再看哪些 SKU 值得优先复盘。所有比率都以金额计算，不用行数掩盖单价差异。
+        </p>
+        <div class="hero-facts">
+          <div><strong id="fact-rows">399,654</strong><span>清洗后交易行</span></div>
+          <div><strong id="fact-customers">4,334</strong><span>可识别客户</span></div>
+          <div><strong id="fact-skus">1,153</strong><span>有退货的 SKU</span></div>
+          <div><strong id="fact-rate">5.40%</strong><span>全周期退货率</span></div>
+        </div>
+      </div>
+
+      <aside class="window-card" aria-label="当前观察窗">
+        <div class="window-top">
+          <span>OBSERVATION WINDOW</span>
+          <span class="window-dot">● LIVE QUERY</span>
+        </div>
+        <div class="window-date">
+          <span id="hero-start">09.11</span><em>→</em><span id="hero-end">12.09</span>
+        </div>
+        <div class="window-sub" id="hero-sub">2011 · 90 DAYS · Q4 PEAK</div>
+        <svg class="window-spark" id="hero-spark" viewBox="0 0 340 64" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <p class="window-note" id="hero-note">窗口退货率 —</p>
+      </aside>
+    </section>
+
+    <!-- 筛选区 -->
+    <section class="filter-panel" aria-labelledby="filter-title">
+      <div class="filter-head">
+        <div>
+          <strong id="filter-title">观察窗</strong>
+          <span id="filter-summary">全部市场 · 全部客群</span>
+        </div>
+        <div class="quick-ranges" role="group" aria-label="快捷时间区间">
+          <button type="button" data-range="30">近 30 天</button>
+          <button type="button" data-range="90" class="active">近 90 天</button>
+          <button type="button" data-range="quarter">本季度</button>
+          <button type="button" data-range="all">全周期</button>
+          <button type="button" id="reset-btn" class="reset-btn">重置</button>
+        </div>
+      </div>
+      <div class="filter-grid">
+        <label class="field">
+          <span>开始日期</span>
+          <input type="date" id="start-date" aria-label="观察开始日期">
+        </label>
+        <label class="field">
+          <span>结束日期</span>
+          <input type="date" id="end-date" aria-label="观察结束日期">
+        </label>
+        <label class="field">
+          <span>市场</span>
+          <select id="country-select" aria-label="选择市场"></select>
+        </label>
+        <label class="field">
+          <span>客群</span>
+          <select id="segment-select" aria-label="选择 RFM 客群"></select>
+        </label>
+        <label class="field">
+          <span>大额单口径</span>
+          <select id="bulk-select" aria-label="选择大额单口径"></select>
+        </label>
+      </div>
+      <p class="bulk-note" id="bulk-note" hidden></p>
+    </section>
+
+    <!-- KPI -->
+    <section class="kpi-grid" aria-label="核心指标">
+      <article class="kpi" data-key="revenue">
+        <div class="kpi-label">销售额<span class="kpi-unit">GROSS</span></div>
+        <div class="kpi-value" id="kpi-revenue">—</div>
+        <div class="kpi-bottom"><span class="delta" id="kpi-revenue-delta">—</span><span class="prev" id="kpi-revenue-prev">较上期</span></div>
+      </article>
+      <article class="kpi" data-key="net_revenue">
+        <div class="kpi-label">净销售额<span class="kpi-unit">NET</span></div>
+        <div class="kpi-value" id="kpi-net_revenue">—</div>
+        <div class="kpi-bottom"><span class="delta" id="kpi-net_revenue-delta">—</span><span class="prev" id="kpi-net_revenue-prev">较上期</span></div>
+      </article>
+      <article class="kpi warn" data-key="return_amount">
+        <div class="kpi-label">退货额<span class="kpi-unit">RETURN</span></div>
+        <div class="kpi-value" id="kpi-return_amount">—</div>
+        <div class="kpi-bottom"><span class="delta" id="kpi-return_amount-delta">—</span><span class="prev" id="kpi-return_amount-prev">较上期</span></div>
+      </article>
+      <article class="kpi warn" data-key="return_rate">
+        <div class="kpi-label">退货率<span class="kpi-unit">RATE</span></div>
+        <div class="kpi-value" id="kpi-return_rate">—</div>
+        <div class="kpi-bottom"><span class="delta" id="kpi-return_rate-delta">—</span><span class="prev" id="kpi-return_rate-prev">较上期</span></div>
+      </article>
+      <article class="kpi" data-key="risk_sku">
+        <div class="kpi-label">高风险 SKU<span class="kpi-unit">RISK</span></div>
+        <div class="kpi-value" id="kpi-risk_sku">—</div>
+        <div class="kpi-bottom"><span class="delta" id="kpi-risk_sku-delta">—</span><span class="prev" id="kpi-risk_sku-prev">较上期</span></div>
+      </article>
+      <article class="kpi" data-key="customers">
+        <div class="kpi-label">活跃客户<span class="kpi-unit">BUYERS</span></div>
+        <div class="kpi-value" id="kpi-customers">—</div>
+        <div class="kpi-bottom"><span class="delta" id="kpi-customers-delta">—</span><span class="prev" id="kpi-customers-prev">较上期</span></div>
+      </article>
+    </section>
+
+    <!-- 图表区 -->
+    <section class="chart-grid" aria-label="分析图表">
+      <article class="card span-8 reveal" id="card-trend">
+        <header class="card-head">
+          <div class="card-title"><span class="card-index">01</span><div><h2>退货与净销售走势</h2><p>堆叠柱＝净销售＋退货，折线＝退货率</p></div></div>
+          <div class="card-stat"><strong id="trend-peak">—</strong><span>峰值期销售额</span></div>
+        </header>
+        <div class="chart" id="chart-trend" style="--chart-h:320px"></div>
+        <div class="empty" id="empty-trend" hidden>当前筛选下没有时间数据</div>
+        <footer class="card-foot"><span id="trend-foot">按周聚合</span><span class="hint">点击柱形可缩放到该时段</span></footer>
+      </article>
+
+      <article class="card span-4 reveal" id="card-composition">
+        <header class="card-head">
+          <div class="card-title"><span class="card-index">02</span><div><h2>退货构成</h2><p>单行、小单与批量取消分开看</p></div></div>
+          <div class="card-stat"><strong id="composition-total">—</strong><span>窗口退货额</span></div>
+        </header>
+        <div class="chart" id="chart-composition" style="--chart-h:320px"></div>
+        <div class="empty" id="empty-composition" hidden>当前筛选下没有退货记录</div>
+        <footer class="card-foot"><span>按取消发票的行数划分规模</span><span class="hint">金额口径</span></footer>
+      </article>
+
+      <article class="card span-12 reveal" id="card-calendar">
+        <header class="card-head">
+          <div class="card-title"><span class="card-index">03</span><div><h2>退货日历</h2><p>每个格子是一天，颜色越深退货额越高</p></div></div>
+          <div class="card-stat"><strong id="calendar-peak">—</strong><span>单日退货峰值</span></div>
+        </header>
+        <div class="chart" id="chart-calendar" style="--chart-h:170px"></div>
+        <div class="empty" id="empty-calendar" hidden>当前筛选下没有日历数据</div>
+        <footer class="card-foot"><span id="calendar-foot">—</span><span class="hint">悬浮查看当日销售额与退货率</span></footer>
+      </article>
+
+      <article class="card span-5 reveal" id="card-heatmap">
+        <header class="card-head">
+          <div class="card-title"><span class="card-index">04</span><div><h2>周内节律</h2><p>星期 × 小时，退货额的时间指纹</p></div></div>
+          <div class="card-stat"><strong id="heat-peak">—</strong><span>退货峰值时段</span></div>
+        </header>
+        <div class="chart" id="chart-heatmap" style="--chart-h:300px"></div>
+        <div class="empty" id="empty-heatmap" hidden>当前筛选下没有时段数据</div>
+        <footer class="card-foot"><span>06:00—21:00 · 金额着色</span><span class="hint">退货额</span></footer>
+      </article>
+
+      <article class="card span-7 reveal" id="card-country">
+        <header class="card-head">
+          <div class="card-title"><span class="card-index">05</span><div><h2>市场对比</h2><p>退货额排序，条形末端是退货率</p></div></div>
+          <div class="card-stat"><strong id="country-top">—</strong><span>退货额第一市场</span></div>
+        </header>
+        <div class="chart" id="chart-country" style="--chart-h:300px"></div>
+        <div class="empty" id="empty-country" hidden>当前筛选下没有市场数据</div>
+        <footer class="card-foot"><span id="country-foot">英国本土占比 —</span><span class="hint">点击条形筛选市场</span></footer>
+      </article>
+
+      <article class="card span-7 reveal" id="card-pareto">
+        <header class="card-head">
+          <div class="card-title"><span class="card-index">06</span><div><h2>退货集中度</h2><p>帕累托：多少 SKU 贡献了大部分退货</p></div></div>
+          <div class="card-stat"><strong id="pareto-top20">—</strong><span>前 20% SKU 占比</span></div>
+        </header>
+        <div class="chart" id="chart-pareto" style="--chart-h:300px"></div>
+        <div class="empty" id="empty-pareto" hidden>当前筛选下没有退货 SKU</div>
+        <footer class="card-foot"><span>柱＝每 5% SKU 的退货额，线＝累计占比</span><span class="hint">80% 参考线</span></footer>
+      </article>
+
+      <article class="card span-5 reveal" id="card-price">
+        <header class="card-head">
+          <div class="card-title"><span class="card-index">07</span><div><h2>价格带风险</h2><p>销售额与退货率的双轴对照</p></div></div>
+          <div class="card-stat"><strong id="price-worst">—</strong><span>最高退货率价格带</span></div>
+        </header>
+        <div class="chart" id="chart-price" style="--chart-h:300px"></div>
+        <div class="empty" id="empty-price" hidden>当前筛选下没有价格带数据</div>
+        <footer class="card-foot"><span>价格带按单价划分</span><span class="hint">右轴为退货率</span></footer>
+      </article>
+
+      <article class="card span-12 reveal" id="card-risk">
+        <header class="card-head">
+          <div class="card-title"><span class="card-index">08</span><div><h2>风险矩阵</h2><p>横轴销量、纵轴退货率、气泡大小＝退货额；点击气泡下钻</p></div></div>
+          <div class="card-stat"><strong id="risk-high">—</strong><span>高风险 SKU</span></div>
+        </header>
+        <div class="chart" id="chart-risk" style="--chart-h:340px"></div>
+        <div class="empty" id="empty-risk" hidden>当前筛选下没有可绘制商品</div>
+        <footer class="card-foot"><span id="risk-foot">高风险＝退货率 ≥10% 且退货额 ≥£100</span><span class="hint">销售 TOP160 SKU</span></footer>
+      </article>
+
+      <article class="card span-5 reveal" id="card-rfm">
+        <header class="card-head">
+          <div class="card-title"><span class="card-index">09</span><div><h2>客群退货</h2><p>八类 RFM 客群的销售额与退货率</p></div></div>
+          <div class="card-stat"><strong id="rfm-worst">—</strong><span>最高退货率客群</span></div>
+        </header>
+        <div class="chart" id="chart-rfm" style="--chart-h:340px"></div>
+        <div class="empty" id="empty-rfm" hidden>当前筛选下没有客群数据</div>
+        <footer class="card-foot"><span>RFM 快照 2011-12-10</span><span class="hint">点击条形筛选客群</span></footer>
+      </article>
+
+      <article class="card span-7 reveal" id="card-product">
+        <header class="card-head">
+          <div class="card-title"><span class="card-index">10</span><div><h2>商品退货榜</h2><p>退货额 TOP10，标签为退货率与风险等级</p></div></div>
+          <div class="card-stat"><strong id="product-top10">—</strong><span>前十占退货额</span></div>
+        </header>
+        <div class="chart" id="chart-product" style="--chart-h:340px"></div>
+        <div class="empty" id="empty-product" hidden>当前筛选下没有商品数据</div>
+        <footer class="card-foot"><span>净额＝销售额−退货额</span><span class="hint">点击条形打开下钻</span></footer>
+      </article>
+    </section>
+
+    <!-- 结论区 -->
+    <section class="signal-panel reveal" aria-labelledby="signals-title">
+      <div class="signal-head">
+        <div>
+          <p class="eyebrow">FROM CHARTS TO NEXT STEPS</p>
+          <h2 id="signals-title">把图表，翻译成下一步。</h2>
+          <p>以下结论全部由当前筛选实时计算，切换市场或客群后会一起变化。</p>
+        </div>
+        <span class="signal-stamp" id="signal-stamp">—</span>
+      </div>
+      <div class="signal-body">
+        <div class="signal-grid" id="signal-grid"></div>
+        <aside class="action-card" aria-label="行动建议">
+          <div class="action-head"><span>ACTION LIST</span><em>按优先级排序</em></div>
+          <div class="action-list" id="action-list" role="list"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 方法说明 -->
+    <section class="method-strip" aria-label="作品方法说明">
+      <div>
+        <span class="method-label">DATA</span>
+        <h3>从 401,604 行原始交易，到 399,654 行分析明细。</h3>
+        <p>UCI Online Retail 公开镜像；剔除邮费/调整/零价/零量/重复行，金额按 1.65 还原为英镑；退货单独立成账，不参与净销售。</p>
+      </div>
+      <div class="method-facts">
+        <div><strong>10</strong><span>张交互图</span></div>
+        <div><strong>7</strong><span>类分析任务</span></div>
+        <div><strong>Python</strong><span>pandas + pyecharts</span></div>
+      </div>
+    </section>
+
+    <footer class="page-foot">
+      <span>退货与履约风险驾驶舱 · v1.0.0</span>
+      <span>数据：UCI Machine Learning Repository · CC BY 4.0</span>
+      <span>渲染：ECharts 5 · 本地离线</span>
+    </footer>
+  </main>
+
+  <!-- 商品下钻抽屉 -->
+  <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+  <aside class="drawer" id="product-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
+    <header class="drawer-head">
+      <div>
+        <span class="drawer-kicker">SKU DRILL-DOWN</span>
+        <h2 id="drawer-title">商品下钻</h2>
+      </div>
+      <button type="button" class="close-btn" id="drawer-close" aria-label="关闭商品下钻">×</button>
+    </header>
+    <div class="drawer-body" id="drawer-body">
+      <div class="drawer-loading" id="drawer-loading"><span></span><span></span><span></span></div>
+      <div id="drawer-content" hidden>
+        <div class="drawer-product">
+          <span class="drawer-code" id="drawer-code">—</span>
+          <span class="badge" id="drawer-risk">—</span>
+        </div>
+        <h3 class="drawer-desc" id="drawer-desc">—</h3>
+        <p class="drawer-meta" id="drawer-meta">—</p>
+        <div class="drawer-kpis" id="drawer-kpis"></div>
+        <section class="drawer-section">
+          <div class="drawer-section-head"><h4>月度走势</h4><span>柱＝销售额 / 退货额，线＝退货率</span></div>
+          <div class="chart" id="drawer-chart" style="--chart-h:180px"></div>
+        </section>
+        <section class="drawer-section">
+          <div class="drawer-section-head"><h4>退货来源市场</h4><span>金额排序</span></div>
+          <div class="drawer-countries" id="drawer-countries"></div>
+        </section>
+        <section class="drawer-section">
+          <div class="drawer-section-head"><h4>最近退货记录</h4><span id="drawer-rows">—</span></div>
+          <div class="table-wrap">
+            <table class="mini-table">
+              <thead><tr><th>时间</th><th>发票</th><th>件数</th><th>金额</th><th>类型</th></tr></thead>
+              <tbody id="drawer-returns"></tbody>
+            </table>
+          </div>
+        </section>
+        <p class="drawer-insight" id="drawer-insight">—</p>
+      </div>
+      <div class="drawer-error" id="drawer-error" hidden></div>
+    </div>
+  </aside>
+
+  <!-- 口径弹窗 -->
+  <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true"></div>
+  <section class="modal" id="data-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+    <header class="modal-head">
+      <div><span class="drawer-kicker">METHOD &amp; QUALITY</span><h2 id="modal-title">数据口径与质量</h2></div>
+      <button type="button" class="close-btn" id="modal-close" aria-label="关闭数据口径">×</button>
+    </header>
+    <div class="modal-tabs" role="tablist" aria-label="数据口径分类">
+      <button type="button" role="tab" id="tab-source" aria-controls="panel-source" aria-selected="true" data-tab="source">数据来源</button>
+      <button type="button" role="tab" id="tab-fields" aria-controls="panel-fields" aria-selected="false" data-tab="fields">字段字典</button>
+      <button type="button" role="tab" id="tab-cleaning" aria-controls="panel-cleaning" aria-selected="false" data-tab="cleaning">清洗日志</button>
+      <button type="button" role="tab" id="tab-metrics" aria-controls="panel-metrics" aria-selected="false" data-tab="metrics">指标口径</button>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <div class="tab-panel" id="panel-source" role="tabpanel" aria-labelledby="tab-source">
+        <div class="source-head">
+          <h3 id="modal-source-title">UCI Online Retail</h3>
+          <p id="modal-source-note">加载中……</p>
+          <div class="source-links" id="modal-source-links"></div>
+        </div>
+        <div class="modal-grid" id="modal-source-grid"></div>
+        <div class="callout" id="modal-source-callout"></div>
+      </div>
+      <div class="tab-panel" id="panel-fields" role="tabpanel" aria-labelledby="tab-fields" hidden>
+        <p class="panel-lede">字段字典只列分析实际用到的列；派生字段写清计算方式，避免"黑箱指标"。</p>
+        <div class="table-wrap"><table class="data-table" id="field-table"><thead><tr><th>字段</th><th>类型</th><th>含义</th><th>来源</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="tab-panel" id="panel-cleaning" role="tabpanel" aria-labelledby="tab-cleaning" hidden>
+        <p class="panel-lede">每一步都保留"删了多少、还剩多少、为什么"，异常值不静默删除。</p>
+        <ol class="cleaning-timeline" id="cleaning-timeline"></ol>
+        <div class="modal-grid" id="cleaning-stats"></div>
+        <div class="callout" id="cleaning-note"></div>
+      </div>
+      <div class="tab-panel" id="panel-metrics" role="tabpanel" aria-labelledby="tab-metrics" hidden>
+        <div class="metric-defs" id="metric-defs"></div>
+        <div class="callout" id="rfm-method"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/vendor/echarts.min.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

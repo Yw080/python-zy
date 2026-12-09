@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>界面方案预览 · 电商销售与用户行为洞察</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" />
+<style>
+  /* ================= 公共 ================= */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans SC", -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    background: #f4f4f2; color: #111; -webkit-font-smoothing: antialiased;
+  }
+  .switcher {
+    position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: 8px;
+    padding: 10px 20px; background: rgba(20,22,26,.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(255,255,255,.12); flex-wrap: wrap;
+  }
+  .switcher .lead {
+    font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: .18em;
+    color: #8b93a1; text-transform: uppercase; margin-right: 8px;
+  }
+  .switcher button {
+    font: inherit; font-size: 12.5px; padding: 7px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.18); background: transparent; color: #d9dee7;
+  }
+  .switcher button[aria-selected="true"] { background: #f4f4f2; color: #14161a; border-color: #f4f4f2; }
+  .stage { display: none; }
+  .stage.on { display: block; }
+  .trait {
+    background: #14161a; color: #b9c0cc; font-size: 11.5px; line-height: 1.7;
+    padding: 8px 24px; border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .trait b { color: #f0f2f6; font-weight: 600; margin-right: 8px; letter-spacing: .02em; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+  /* 通用图表 */
+  .chartbox svg { display: block; width: 100%; height: auto; }
+  .ax { font-family: "JetBrains Mono", monospace; font-size: 9px; }
+
+  /* ================= A · 留白极简 ================= */
+  .vA { background: #fff; color: #101418; padding-bottom: 72px; }
+  .vA .top { display: flex; align-items: baseline; justify-content: space-between;
+    padding: 26px 0 18px; border-bottom: 1px solid #111; }
+  .vA .brand { display: flex; align-items: baseline; gap: 12px; }
+  .vA .mark { width: 26px; height: 26px; border: 1.5px solid #111; display: grid; place-items: center;
+    font-family: "JetBrains Mono", monospace; font-size: 11px; }
+  .vA .brand b { font-size: 15px; letter-spacing: .04em; font-weight: 700; }
+  .vA .brand i { font-style: normal; font-family: "JetBrains Mono", monospace; font-size: 9.5px;
+    letter-spacing: .16em; color: #6b7280; text-transform: uppercase; }
+  .vA .nav { display: flex; gap: 22px; font-size: 12px; color: #6b7280; }
+  .vA .nav span.on { color: #111; border-bottom: 1.5px solid #B45309; padding-bottom: 2px; }
+  .vA .hero { padding: 54px 0 34px; }
+  .vA .hero .eyebrow { font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: .2em;
+    color: #B45309; text-transform: uppercase; }
+  .vA .hero h1 { font-family: "Noto Serif SC", Georgia, serif; font-size: 42px; line-height: 1.22;
+    font-weight: 700; margin: 14px 0 12px; letter-spacing: -.01em; }
+  .vA .hero p { max-width: 620px; font-size: 13.5px; line-height: 1.85; color: #4b5563; margin: 0; }
+  .vA .filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 14px 0 16px; border-top: 1px solid #E5E7EB; border-bottom: 1px solid #E5E7EB; }
+  .vA .filters .tag { font-family: "JetBrains Mono", monospace; font-size: 9.5px; letter-spacing: .16em;
+    color: #9ca3af; text-transform: uppercase; }
+  .vA .chip { font-size: 12px; padding: 5px 11px; border: 1px solid #E5E7EB; border-radius: 2px; color: #374151; }
+  .vA .chip.on { background: #111; color: #fff; border-color: #111; }
+  .vA .chip.ghost { border-style: dashed; color: #6b7280; }
+  .vA .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin: 34px 0 8px; }
+  .vA .kpi { padding: 0 20px 0 0; border-right: 1px solid #E5E7EB; margin-right: 20px; }
+  .vA .kpi:last-child { border-right: 0; margin-right: 0; }
+  .vA .kpi .lab { font-size: 10.5px; color: #6b7280; letter-spacing: .06em; }
+  .vA .kpi .num { font-family: "Noto Serif SC", Georgia, serif; font-size: 30px; font-weight: 700;
+    margin: 6px 0 4px; letter-spacing: -.02em; }
+  .vA .kpi .sub { font-size: 10.5px; color: #9ca3af; }
+  .vA .grid2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 40px; margin-top: 34px; }
+  .vA .fighead { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 4px; }
+  .vA .fighead b { font-size: 13px; font-weight: 700; }
+  .vA .fighead span { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: .16em;
+    color: #9ca3af; text-transform: uppercase; }
+  .vA .figsub { font-size: 11px; color: #6b7280; margin: 0 0 14px; }
+  .vA .signals { margin-top: 46px; border-top: 1px solid #111; padding-top: 22px; }
+  .vA .signals h3 { font-family: "Noto Serif SC", Georgia, serif; font-size: 19px; margin: 0 0 16px; }
+  .vA .sig { display: flex; gap: 16px; padding: 12px 0; border-bottom: 1px solid #F3F4F6; font-size: 12.5px;
+    line-height: 1.8; color: #374151; }
+  .vA .sig em { font-style: normal; font-family: "JetBrains Mono", monospace; font-size: 9px;
+    letter-spacing: .14em; color: #B45309; padding-top: 3px; min-width: 62px; }
+  .vA .sig b { color: #111; }
+
+  /* ================= B · 深色仪表盘 ================= */
+  .vB { background: #0B1220; color: #E6EDF7; padding-bottom: 72px; }
+  .vB .top { display: flex; align-items: center; justify-content: space-between; padding: 16px 0;
+    border-bottom: 1px solid #1F2A44; }
+  .vB .brand { display: flex; align-items: center; gap: 10px; }
+  .vB .mark { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center;
+    background: linear-gradient(135deg,#38BDF8,#6366F1); color: #06101f; font-weight: 700; font-size: 12px; }
+  .vB .brand b { font-size: 14px; }
+  .vB .status { display: flex; align-items: center; gap: 8px; font-family: "JetBrains Mono", monospace;
+    font-size: 10px; color: #7C8CA6; letter-spacing: .12em; }
+  .vB .dot { width: 6px; height: 6px; border-radius: 50%; background: #22C55E; box-shadow: 0 0 8px #22C55E; }
+  .vB .hero { display: grid; grid-template-columns: 1.5fr 1fr; gap: 18px; margin: 20px 0 16px; }
+  .vB .card { background: #121B2E; border: 1px solid #1F2A44; border-radius: 14px; padding: 18px; }
+  .vB .hero .main { padding: 24px; }
+  .vB .hero h1 { font-size: 27px; line-height: 1.35; margin: 8px 0 0; font-weight: 700; letter-spacing: -.01em; }
+  .vB .hero .eyebrow { font-family: "JetBrains Mono", monospace; font-size: 9.5px; letter-spacing: .2em;
+    color: #38BDF8; text-transform: uppercase; }
+  .vB .hero p { font-size: 12px; color: #93A4BE; line-height: 1.8; margin: 12px 0 0; }
+  .vB .win { display: flex; flex-direction: column; justify-content: space-between; }
+  .vB .win .big { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+  .vB .win .big span { color: #38BDF8; }
+  .vB .win .meta { font-family: "JetBrains Mono", monospace; font-size: 9.5px; color: #7C8CA6; letter-spacing: .1em; }
+  .vB .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+  .vB .chip { font-size: 11.5px; padding: 6px 12px; border-radius: 8px; background: #121B2E;
+    border: 1px solid #24304C; color: #B6C4D9; }
+  .vB .chip.on { background: rgba(56,189,248,.14); border-color: #38BDF8; color: #7DD3FC; }
+  .vB .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .vB .kpi { background: #121B2E; border: 1px solid #1F2A44; border-radius: 12px; padding: 14px 16px; }
+  .vB .kpi .lab { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: .14em;
+    color: #7C8CA6; text-transform: uppercase; }
+  .vB .kpi .num { font-size: 23px; font-weight: 700; margin: 7px 0 2px; letter-spacing: -.02em; }
+  .vB .kpi .sub { font-size: 10px; color: #7C8CA6; }
+  .vB .kpi .sub.up { color: #34D399; }
+  .vB .kpi .sub.dn { color: #F87171; }
+  .vB .grid2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; margin-top: 12px; }
+  .vB .fighead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .vB .fighead b { font-size: 12.5px; }
+  .vB .fighead span { font-size: 9px; color: #7C8CA6; font-family: "JetBrains Mono", monospace; letter-spacing: .12em; }
+  .vB .signals { margin-top: 16px; }
+  .vB .signals .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .vB .sig { background: #121B2E; border: 1px solid #1F2A44; border-left: 2px solid #6366F1;
+    border-radius: 10px; padding: 14px 16px; }
+  .vB .sig em { font-style: normal; font-family: "JetBrains Mono", monospace; font-size: 9px;
+    letter-spacing: .14em; color: #6366F1; }
+  .vB .sig p { margin: 8px 0 0; font-size: 11.5px; line-height: 1.75; color: #C3CFE2; }
+  .vB .sig b { color: #fff; }
+
+  /* ================= C · 瑞士栅格 ================= */
+  .vC { background: #F2F2F0; color: #111; padding-bottom: 72px; }
+  .vC .top { display: flex; align-items: flex-end; justify-content: space-between; padding: 18px 0 10px;
+    border-bottom: 3px solid #111; }
+  .vC .brand b { font-size: 17px; letter-spacing: -.02em; }
+  .vC .brand span { display: block; font-family: "JetBrains Mono", monospace; font-size: 9px;
+    letter-spacing: .22em; text-transform: uppercase; color: #111; opacity: .6; margin-top: 3px; }
+  .vC .nav { display: flex; gap: 16px; font-family: "JetBrains Mono", monospace; font-size: 10px;
+    letter-spacing: .1em; text-transform: uppercase; }
+  .vC .nav .on { color: #E11D2E; }
+  .vC .hero { display: grid; grid-template-columns: 2fr 1fr; gap: 28px; padding: 26px 0 22px;
+    border-bottom: 1px solid #111; }
+  .vC .hero h1 { font-size: clamp(28px, 2.4vw + 12px, 40px); line-height: 1.12; margin: 0; letter-spacing: -.035em; font-weight: 700; }
+  .vC .hero h1 u { text-decoration: none; color: #E11D2E; }
+  .vC .hero p { font-size: 12px; line-height: 1.75; margin: 14px 0 0; max-width: 520px; }
+  .vC .winbox { border-left: 3px solid #E11D2E; padding-left: 14px; }
+  .vC .winbox .k { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: .18em;
+    text-transform: uppercase; color: #666; }
+  .vC .winbox .v { font-size: 26px; font-weight: 700; letter-spacing: -.03em; margin: 4px 0 6px; }
+  .vC .winbox .s { font-family: "JetBrains Mono", monospace; font-size: 9.5px; color: #666; }
+  .vC .filters { display: flex; gap: 0; flex-wrap: wrap; border-bottom: 1px solid #111; }
+  .vC .chip { font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: .08em;
+    text-transform: uppercase; padding: 10px 14px; border-right: 1px solid #ccc; color: #444; }
+  .vC .chip.on { background: #111; color: #F2F2F0; }
+  .vC .kpis { display: grid; grid-template-columns: repeat(5,1fr); }
+  .vC .kpi { padding: 16px 14px 14px 0; border-right: 1px solid #ccc; }
+  .vC .kpi:last-child { border-right: 0; }
+  .vC .kpi .lab { font-family: "JetBrains Mono", monospace; font-size: 9px; letter-spacing: .16em;
+    text-transform: uppercase; color: #666; }
+  .vC .kpi .num { font-size: 34px; font-weight: 700; letter-spacing: -.04em; margin: 4px 0 2px; }
+  .vC .kpi .num.red { color: #E11D2E; }
+  .vC .kpi .sub { font-family: "JetBrains Mono", monospace; font-size: 9px; color: #666; }
+  .vC .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid #111; }
+  .vC .panel { padding: 18px 20px 20px 0; border-right: 1px solid #111; }
+  .vC .panel:last-child { border-right: 0; padding-left: 20px; padding-right: 0; }
+  .vC .fighead { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+  .vC .fighead b { font-size: 13px; letter-spacing: -.01em; }
+  .vC .fighead span { font-family: "JetBrains Mono", monospace; font-size: 8.5px; letter-spacing: .14em;
+    text-transform: uppercase; color: #666; }
+  .vC .signals { margin-top: 0; border-top: 3px solid #111; padding-top: 18px; }
+  .vC .signals h3 { font-size: 20px; margin: 0 0 12px; letter-spacing: -.02em; }
+  .vC .sig { display: grid; grid-template-columns: 54px 1fr; gap: 14px; padding: 10px 0;
+    border-bottom: 1px solid #ccc; font-size: 12px; line-height: 1.75; }
+  .vC .sig em { font-style: normal; font-family: "JetBrains Mono", monospace; font-size: 9px;
+    letter-spacing: .1em; color: #E11D2E; padding-top: 3px; }
+  .vC .sig b { background: #111; color: #F2F2F0; padding: 0 3px; }
+
+  /* ================= D · 柔和 SaaS ================= */
+  .vD { background: radial-gradient(1200px 600px at 15% -10%, #E8ECFF 0%, #F7F8FC 45%, #F4F6FB 100%);
+    padding-bottom: 72px; color: #1B2030; }
+  .vD .top { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px;
+    margin-top: 14px; background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.9);
+    border-radius: 16px; box-shadow: 0 10px 30px rgba(31,41,55,.06); }
+  .vD .brand { display: flex; align-items: center; gap: 10px; }
+  .vD .mark { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center;
+    background: linear-gradient(135deg,#6366F1,#8B5CF6); color: #fff; font-weight: 700; font-size: 12px; }
+  .vD .brand b { font-size: 13.5px; }
+  .vD .brand i { font-style: normal; font-size: 10px; color: #8A93A8; display: block; }
+  .vD .acts { display: flex; gap: 8px; }
+  .vD .btn { font-size: 11.5px; padding: 7px 13px; border-radius: 10px; border: 1px solid #E3E7F0;
+    background: #fff; color: #48516A; }
+  .vD .btn.primary { background: #6366F1; border-color: #6366F1; color: #fff; box-shadow: 0 6px 16px rgba(99,102,241,.28); }
+  .vD .hero { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin: 16px 0; }
+  .vD .card { background: #fff; border-radius: 18px; border: 1px solid rgba(226,231,242,.9);
+    box-shadow: 0 12px 28px rgba(23,31,56,.055); padding: 18px 20px; }
+  .vD .hero h1 { font-size: 26px; line-height: 1.35; margin: 6px 0 8px; letter-spacing: -.015em; }
+  .vD .hero .eyebrow { font-size: 10.5px; color: #6366F1; font-weight: 600; letter-spacing: .08em; }
+  .vD .hero p { font-size: 12px; color: #6C7590; line-height: 1.8; margin: 0; }
+  .vD .win { background: linear-gradient(150deg,#EEF2FF,#F8FAFF 60%,#FFFFFF); }
+  .vD .win .big { font-size: 27px; font-weight: 700; letter-spacing: -.02em; }
+  .vD .win .meta { font-size: 10.5px; color: #8A93A8; margin-top: 4px; }
+  .vD .sparkline { margin-top: 14px; }
+  .vD .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  .vD .pill { font-size: 11.5px; padding: 7px 13px; border-radius: 999px; background: #fff;
+    border: 1px solid #E5E9F2; color: #4C556E; box-shadow: 0 2px 6px rgba(23,31,56,.03); }
+  .vD .pill.on { background: #EEF0FF; border-color: #C7CCFF; color: #4149C6; font-weight: 600; }
+  .vD .pill .k { color: #9AA3B8; margin-right: 4px; }
+  .vD .kpis { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; }
+  .vD .kpi { background: #fff; border-radius: 16px; border: 1px solid #EDF0F7; padding: 14px 16px;
+    box-shadow: 0 8px 20px rgba(23,31,56,.045); }
+  .vD .kpi .lab { font-size: 10.5px; color: #8A93A8; display: flex; align-items: center; gap: 6px; }
+  .vD .kpi .lab i { width: 6px; height: 6px; border-radius: 2px; background: #6366F1; display: inline-block; }
+  .vD .kpi .num { font-size: 22px; font-weight: 700; margin: 8px 0 3px; letter-spacing: -.02em; }
+  .vD .kpi .sub { font-size: 10px; color: #22A06B; background: #EAF7F1; display: inline-block;
+    padding: 2px 7px; border-radius: 999px; }
+  .vD .kpi .sub.warn { color: #B45309; background: #FDF3E7; }
+  .vD .grid2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 12px; margin-top: 12px; }
+  .vD .fighead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .vD .fighead b { font-size: 12.5px; }
+  .vD .fighead span { font-size: 9.5px; color: #9AA3B8; }
+  .vD .signals { margin-top: 16px; }
+  .vD .signals .row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  .vD .sig { background: #fff; border-radius: 14px; border: 1px solid #EDF0F7; padding: 14px 16px;
+    box-shadow: 0 8px 18px rgba(23,31,56,.04); }
+  .vD .sig em { font-style: normal; font-size: 9.5px; font-weight: 600; color: #6366F1;
+    background: #EEF0FF; padding: 2px 7px; border-radius: 6px; }
+  .vD .sig p { margin: 9px 0 0; font-size: 11.5px; line-height: 1.75; color: #525C74; }
+
+  @media (max-width: 760px) {
+    .vA .kpis, .vB .kpis, .vC .kpis, .vD .kpis { grid-template-columns: repeat(2,1fr); row-gap: 14px; }
+    .vA .grid2, .vB .grid2, .vC .grid2, .vD .grid2, .vB .hero, .vC .hero, .vD .hero { grid-template-columns: 1fr; }
+    .vA .hero h1 { font-size: 30px; }
+    .vC .hero h1 { font-size: 32px; }
+  }
+  @media (max-width: 1000px) {
+    .vA .kpi .num { font-size: 24px; }
+    .vB .kpi .num, .vD .kpi .num { font-size: 19px; }
+    .vC .kpi .num { font-size: 26px; }
+    .vA .kpi { padding-right: 12px; margin-right: 12px; }
+    .vC .kpi { padding-right: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="switcher">
+  <span class="lead">UI 方案</span>
+  <button data-v="A" aria-selected="true">A · 留白极简</button>
+  <button data-v="B" aria-selected="false">B · 深色仪表盘</button>
+  <button data-v="C" aria-selected="false">C · 瑞士栅格</button>
+  <button data-v="D" aria-selected="false">D · 柔和 SaaS</button>
+</nav>
+
+<!-- ==================== 方案 A ==================== -->
+<section class="stage on" id="stage-A">
+  <div class="trait"><b>方案 A · 留白极简</b>克制的编辑排版：大量留白、衬线大标题、细线分隔、单一琥珀色强调。信息层级最清楚，答辩投屏最不容易翻车。</div>
+  <div class="vA">
+    <div class="wrap">
+      <div class="top">
+        <div class="brand">
+          <span class="mark">RI</span>
+          <span><b>电商销售与用户行为洞察</b><br><i>Retail Insight · UCI Online Retail II</i></span>
+        </div>
+        <div class="nav">
+          <span class="on">概览</span><span>客户</span><span>商品</span><span>退货</span><span>结论</span>
+        </div>
+      </div>
+
+      <div class="hero">
+        <div class="eyebrow">Observation window · 2009.12 — 2011.12</div>
+        <h1>把 106.7 万行真实交易，<br>拆成能行动的经营信号。</h1>
+        <p>一家英国线上礼品批发商的 25 个月发票流水：谁在贡献营收、什么时候卖得动、什么在漏水、谁快走了。这里不堆图表，每张图只回答一个问题。</p>
+      </div>
+
+      <div class="filters">
+        <span class="tag">时间</span>
+        <span class="chip on">范围</span><span class="chip">单日</span>
+        <span class="chip">2009-12-01 → 2011-12-09</span>
+        <span class="tag">维度</span>
+        <span class="chip">全部国家</span><span class="chip">全部品类</span><span class="chip">保留大额单</span>
+        <span class="chip ghost">↺ 重置</span>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="lab">销售额</div><div class="num">£20.04M</div><div class="sub">39,516 单</div></div>
+        <div class="kpi"><div class="lab">订单数</div><div class="num">39,516</div><div class="sub">客单价 £507</div></div>
+        <div class="kpi"><div class="lab">有 ID 客户</div><div class="num">5,852</div><div class="sub">匿名占 13.3%</div></div>
+        <div class="kpi"><div class="lab">客单价</div><div class="num">£507</div><div class="sub">件单价 £1.76</div></div>
+        <div class="kpi"><div class="lab">退货率</div><div class="num">3.61%</div><div class="sub">£723.3K / 7,406 单</div></div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <div class="fighead"><b>销售趋势（按月汇总）</b><span>G01 · 时间型</span></div>
+          <p class="figsub">销售额（面积）与订单数（细线，右轴）；窗口变短自动切更细粒度</p>
+          <div class="chartbox">
+            <svg viewBox="0 0 520 210" role="img" aria-label="销售趋势">
+              <g stroke="#F1F2F4"><line x1="0" y1="40" x2="520" y2="40"/><line x1="0" y1="85" x2="520" y2="85"/><line x1="0" y1="130" x2="520" y2="130"/><line x1="0" y1="175" x2="520" y2="175"/></g>
+              <path d="M0 150 L26 132 L52 146 L78 120 L104 128 L130 96 L156 108 L182 84 L208 92 L234 66 L260 74 L286 52 L312 62 L338 40 L364 56 L390 34 L416 60 L442 30 L468 44 L494 22 L520 58 L520 175 L0 175 Z" fill="#111" opacity=".85"/>
+              <path d="M0 150 L26 132 L52 146 L78 120 L104 128 L130 96 L156 108 L182 84 L208 92 L234 66 L260 74 L286 52 L312 62 L338 40 L364 56 L390 34 L416 60 L442 30 L468 44 L494 22 L520 58" fill="none" stroke="#B45309" stroke-width="1.6"/>
+              <g class="ax" fill="#9ca3af">
+                <text x="0" y="200">2009-12</text><text x="150" y="200">2010-06</text><text x="300" y="200">2010-12</text><text x="450" y="200">2011-08</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="fighead"><b>哪些市场在贡献销售额</b><span>G02 · 比较型</span></div>
+          <p class="figsub">Top 6 国家 / 地区，条形右侧为占比</p>
+          <div class="chartbox">
+            <svg viewBox="0 0 420 210" role="img" aria-label="国家销售额">
+              <g class="ax" fill="#4b5563" font-size="10">
+                <text x="0" y="24">英国</text><text x="0" y="54">爱尔兰</text><text x="0" y="84">荷兰</text>
+                <text x="0" y="114">德国</text><text x="0" y="144">法国</text><text x="0" y="174">澳大利亚</text>
+              </g>
+              <g fill="#111">
+                <rect x="60" y="14" width="320" height="12"/><rect x="60" y="44" width="12" height="12"/>
+                <rect x="60" y="74" width="10" height="12"/><rect x="60" y="104" width="7" height="12"/>
+                <rect x="60" y="134" width="6" height="12"/><rect x="60" y="164" width="3" height="12"/>
+              </g>
+              <g class="ax" fill="#B45309" font-size="9.5">
+                <text x="388" y="24">85.7%</text><text x="80" y="54">3.1%</text><text x="78" y="84">2.7%</text>
+                <text x="75" y="114">1.9%</text><text x="74" y="144">1.6%</text><text x="71" y="174">0.8%</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="signals">
+        <h3>把图表，翻译成下一步。</h3>
+        <div class="sig"><em>SIGNAL 01</em><span>前 <b>5%</b> 的有 ID 客户贡献了客户销售额的 <b>52.1%</b>，客户维护资源应按这个比例倾斜，而不是平均分配。</span></div>
+        <div class="sig"><em>SIGNAL 02</em><span>订单金额中位数 <b>£303</b>、均值 <b>£507</b>，前 1% 大额订单贡献 <b>18.0%</b> 销售额；分布右偏，均值会高估典型订单。</span></div>
+        <div class="sig"><em>SIGNAL 03</em><span>SKU 单价与销量的 Spearman 相关系数为 <b>-0.42</b>，属共变关系，不能外推成「涨价导致销量下降」。</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 方案 B ==================== -->
+<section class="stage" id="stage-B">
+  <div class="trait"><b>方案 B · 深色仪表盘</b>深色底 + 发光图表 + 等宽字标签，数据密度最高、技术感最强；投屏暗环境下观感好，打印不友好。</div>
+  <div class="vB">
+    <div class="wrap">
+      <div class="top">
+        <div class="brand"><span class="mark">RI</span><b>电商销售与用户行为洞察</b></div>
+        <div class="status"><span class="dot"></span><span>LIVE · 数据截止 2011-12-09</span></div>
+      </div>
+
+      <div class="hero">
+        <div class="card main">
+          <div class="eyebrow">Retail intelligence / 2009.12 — 2011.12</div>
+          <h1>把 106.7 万行真实交易，<br>拆成能行动的经营信号。</h1>
+          <p>一家英国线上礼品批发商的 25 个月发票流水：谁在贡献营收、什么时候卖得动、什么在漏水、谁快走了。</p>
+        </div>
+        <div class="card win">
+          <div>
+            <div class="meta">OBSERVATION WINDOW</div>
+            <div class="big">12.01 <span>→</span> 12.09</div>
+            <div class="meta">739 天 · 按月汇总 · 43 个市场</div>
+          </div>
+          <div class="meta" style="margin-top:18px">筛选写入 URL，可直接复现同一视图</div>
+        </div>
+      </div>
+
+      <div class="filters">
+        <span class="chip on">范围</span><span class="chip">单日</span>
+        <span class="chip">2009-12-01 → 2011-12-09</span>
+        <span class="chip">全部国家</span><span class="chip">全部品类</span><span class="chip">保留大额单</span>
+        <span class="chip" style="margin-left:auto">↺ 重置</span>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="lab">Revenue</div><div class="num">£20.04M</div><div class="sub up">▲ 39,516 单</div></div>
+        <div class="kpi"><div class="lab">Orders</div><div class="num">39,516</div><div class="sub">客单价 £507</div></div>
+        <div class="kpi"><div class="lab">Customers</div><div class="num">5,852</div><div class="sub">匿名 13.3%</div></div>
+        <div class="kpi"><div class="lab">AOV</div><div class="num">£507</div><div class="sub">件单价 £1.76</div></div>
+        <div class="kpi"><div class="lab">Return rate</div><div class="num">3.61%</div><div class="sub dn">▼ 目标 4% 以下</div></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="fighead"><b>销售趋势（按月汇总）</b><span>G01 · TIME</span></div>
+          <div class="chartbox">
+            <svg viewBox="0 0 520 190" role="img" aria-label="趋势">
+              <defs><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#38BDF8" stop-opacity=".55"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+              </linearGradient></defs>
+              <g stroke="#1F2A44"><line x1="0" y1="36" x2="520" y2="36"/><line x1="0" y1="80" x2="520" y2="80"/><line x1="0" y1="124" x2="520" y2="124"/><line x1="0" y1="168" x2="520" y2="168"/></g>
+              <path d="M0 142 L26 124 L52 138 L78 112 L104 120 L130 88 L156 100 L182 76 L208 84 L234 58 L260 66 L286 44 L312 54 L338 32 L364 48 L390 26 L416 52 L442 22 L468 36 L494 14 L520 50 L520 168 L0 168 Z" fill="url(#gB)"/>
+              <path d="M0 142 L26 124 L52 138 L78 112 L104 120 L130 88 L156 100 L182 76 L208 84 L234 58 L260 66 L286 44 L312 54 L338 32 L364 48 L390 26 L416 52 L442 22 L468 36 L494 14 L520 50" fill="none" stroke="#38BDF8" stroke-width="1.8"/>
+              <g class="ax" fill="#7C8CA6"><text x="0" y="186">2009-12</text><text x="150" y="186">2010-06</text><text x="300" y="186">2010-12</text><text x="450" y="186">2011-08</text></g>
+            </svg>
+          </div>
+        </div>
+        <div class="card">
+          <div class="fighead"><b>哪些市场在贡献销售额</b><span>G02 · COMPARE</span></div>
+          <div class="chartbox">
+            <svg viewBox="0 0 420 190" role="img" aria-label="国家">
+              <g class="ax" fill="#93A4BE" font-size="10">
+                <text x="0" y="22">英国</text><text x="0" y="50">爱尔兰</text><text x="0" y="78">荷兰</text>
+                <text x="0" y="106">德国</text><text x="0" y="134">法国</text><text x="0" y="162">澳大利亚</text>
+              </g>
+              <g fill="#6366F1">
+                <rect x="60" y="12" width="300" height="11" rx="3"/><rect x="60" y="40" width="14" height="11" rx="3"/>
+                <rect x="60" y="68" width="12" height="11" rx="3"/><rect x="60" y="96" width="9" height="11" rx="3"/>
+                <rect x="60" y="124" width="8" height="11" rx="3"/><rect x="60" y="152" width="4" height="11" rx="3"/>
+              </g>
+              <g class="ax" fill="#7DD3FC" font-size="9.5">
+                <text x="368" y="22">85.7%</text><text x="78" y="50">3.1%</text><text x="76" y="78">2.7%</text>
+                <text x="73" y="106">1.9%</text><text x="72" y="134">1.6%</text><text x="68" y="162">0.8%</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="signals">
+        <div class="row">
+          <div class="sig"><em>SIGNAL 01</em><p>前 <b>5%</b> 客户贡献 <b>52.1%</b> 客户销售额，资源按此倾斜。</p></div>
+          <div class="sig"><em>SIGNAL 02</em><p>订单中位 <b>£303</b> / 均值 <b>£507</b>，P99 达 <b>£4,172</b>。</p></div>
+          <div class="sig"><em>SIGNAL 03</em><p>单价—销量 Spearman <b>-0.42</b>，共变而非因果。</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 方案 C ==================== -->
+<section class="stage" id="stage-C">
+  <div class="trait"><b>方案 C · 瑞士栅格</b>黑 + 红、硬直线、方块字标，冲击力最强；栅格感清晰，但留白少、长期阅读略累。</div>
+  <div class="vC">
+    <div class="wrap">
+      <div class="top">
+        <div class="brand"><b>电商销售与用户行为洞察</b><span>Retail Insight · Online Retail II</span></div>
+        <div class="nav"><span class="on">01 概览</span><span>02 客户</span><span>03 商品</span><span>04 退货</span><span>05 结论</span></div>
+      </div>
+
+      <div class="hero">
+        <div>
+          <h1>把 106.7 万行<br>真实交易，拆成<br><u>能行动</u>的经营信号。</h1>
+          <p>一家英国线上礼品批发商的 25 个月发票流水：谁在贡献营收、什么时候卖得动、什么在漏水、谁快走了。每张图只回答一个问题。</p>
+        </div>
+        <div class="winbox">
+          <div class="k">Observation window</div>
+          <div class="v">12.01 → 12.09</div>
+          <div class="s">2009—2011 · 739 天 · 按月汇总</div>
+          <div class="s" style="margin-top:10px">43 个市场 / 4,895 SKU</div>
+        </div>
+      </div>
+
+      <div class="filters">
+        <span class="chip on">范围</span><span class="chip">单日</span><span class="chip">2009-12-01 / 2011-12-09</span>
+        <span class="chip">全部国家</span><span class="chip">全部品类</span><span class="chip">保留大额单</span><span class="chip">重置</span>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="lab">Revenue</div><div class="num">£20.04M</div><div class="sub">39,516 单</div></div>
+        <div class="kpi"><div class="lab">Orders</div><div class="num">39,516</div><div class="sub">AOV £507</div></div>
+        <div class="kpi"><div class="lab">Customers</div><div class="num">5,852</div><div class="sub">匿名 13.3%</div></div>
+        <div class="kpi"><div class="lab">AOV</div><div class="num">£507</div><div class="sub">£1.76 / 件</div></div>
+        <div class="kpi"><div class="lab">Return</div><div class="num red">3.61%</div><div class="sub">7,406 单</div></div>
+      </div>
+
+      <div class="grid2">
+        <div class="panel">
+          <div class="fighead"><b>销售趋势（按月汇总）</b><span>G01 / 时间型</span></div>
+          <div class="chartbox">
+            <svg viewBox="0 0 520 180" role="img" aria-label="趋势">
+              <g stroke="#D8D8D4"><line x1="0" y1="34" x2="520" y2="34"/><line x1="0" y1="78" x2="520" y2="78"/><line x1="0" y1="122" x2="520" y2="122"/><line x1="0" y1="166" x2="520" y2="166"/></g>
+              <g fill="#111">
+                <rect x="2" y="120" width="18" height="46"/><rect x="28" y="102" width="18" height="64"/><rect x="54" y="116" width="18" height="50"/>
+                <rect x="80" y="92" width="18" height="74"/><rect x="106" y="100" width="18" height="66"/><rect x="132" y="70" width="18" height="96"/>
+                <rect x="158" y="82" width="18" height="84"/><rect x="184" y="60" width="18" height="106"/><rect x="210" y="68" width="18" height="98"/>
+                <rect x="236" y="46" width="18" height="120"/><rect x="262" y="54" width="18" height="112"/><rect x="288" y="34" width="18" height="132"/>
+                <rect x="314" y="44" width="18" height="122"/><rect x="340" y="24" width="18" height="142"/><rect x="366" y="38" width="18" height="128"/>
+                <rect x="392" y="18" width="18" height="148"/><rect x="418" y="42" width="18" height="124"/><rect x="444" y="26" width="18" height="140"/>
+                <rect x="470" y="8" width="18" height="158"/><rect x="496" y="46" width="18" height="120"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="fighead"><b>哪些市场在贡献销售额</b><span>G02 / 比较型</span></div>
+          <div class="chartbox">
+            <svg viewBox="0 0 420 180" role="img" aria-label="国家">
+              <g class="ax" fill="#111" font-size="10">
+                <text x="0" y="22">英国</text><text x="0" y="48">爱尔兰</text><text x="0" y="74">荷兰</text>
+                <text x="0" y="100">德国</text><text x="0" y="126">法国</text><text x="0" y="152">澳大利亚</text>
+              </g>
+              <g fill="#111">
+                <rect x="58" y="12" width="290" height="12"/><rect x="58" y="38" width="13" height="12"/>
+                <rect x="58" y="64" width="11" height="12"/><rect x="58" y="90" width="8" height="12"/>
+                <rect x="58" y="116" width="7" height="12"/><rect x="58" y="142" width="4" height="12"/>
+              </g>
+              <g class="ax" fill="#E11D2E" font-size="9.5">
+                <text x="356" y="22">85.7</text><text x="78" y="48">3.1</text><text x="76" y="74">2.7</text>
+                <text x="73" y="100">1.9</text><text x="72" y="126">1.6</text><text x="69" y="152">0.8</text>
+              </g>
+              <line x1="58" y1="166" x2="348" y2="166" stroke="#111" stroke-width="1"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="signals">
+        <h3>把图表，翻译成下一步。</h3>
+        <div class="sig"><em>S 01</em><span>前 <b>5%</b> 客户贡献 <b>52.1%</b> 客户销售额；资源应按此比例倾斜，而不是平均分配。</span></div>
+        <div class="sig"><em>S 02</em><span>订单中位 <b>£303</b>、均值 <b>£507</b>、P99 <b>£4,172</b>；分布右偏（偏度 48.2）。</span></div>
+        <div class="sig"><em>S 03</em><span>单价—销量 Spearman <b>-0.42</b>：共变方向，不能解释为因果。</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 方案 D ==================== -->
+<section class="stage" id="stage-D">
+  <div class="trait"><b>方案 D · 柔和 SaaS</b>圆角卡片、柔和阴影、胶囊筛选，最接近商业产品；亲和力最好，但作品感相对弱一点。</div>
+  <div class="vD">
+    <div class="wrap">
+      <div class="top">
+        <div class="brand"><span class="mark">RI</span><span><b>电商销售与用户行为洞察</b><i>Online Retail II · 本地分析</i></span></div>
+        <div class="acts"><span class="btn">口径说明</span><span class="btn">离线报告</span><span class="btn primary">下载数据</span></div>
+      </div>
+
+      <div class="hero">
+        <div class="card">
+          <div class="eyebrow">RETAIL INTELLIGENCE</div>
+          <h1>把 106.7 万行真实交易，拆成能行动的经营信号。</h1>
+          <p>一家英国线上礼品批发商的 25 个月发票流水：谁在贡献营收、什么时候卖得动、什么在漏水、谁快走了。</p>
+        </div>
+        <div class="card win">
+          <div class="eyebrow" style="color:#6366F1">观察窗口</div>
+          <div class="big">12.01 → 12.09</div>
+          <div class="meta">2009—2011 · 739 天 · 按月汇总</div>
+          <div class="sparkline">
+            <svg viewBox="0 0 220 46" aria-label="窗口内走势">
+              <path d="M0 34 L20 28 L40 32 L60 24 L80 27 L100 18 L120 22 L140 14 L160 18 L180 9 L200 14 L220 6"
+                fill="none" stroke="#6366F1" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="filters">
+        <span class="pill on">范围</span><span class="pill">单日</span>
+        <span class="pill"><span class="k">日期</span>2009-12-01 → 2011-12-09</span>
+        <span class="pill"><span class="k">国家</span>全部</span>
+        <span class="pill"><span class="k">品类</span>全部</span>
+        <span class="pill"><span class="k">大额单</span>保留</span>
+        <span class="pill" style="margin-left:auto">↺ 重置</span>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="lab"><i></i>销售额</div><div class="num">£20.04M</div><div class="sub">39,516 单</div></div>
+        <div class="kpi"><div class="lab"><i></i>订单数</div><div class="num">39,516</div><div class="sub">客单价 £507</div></div>
+        <div class="kpi"><div class="lab"><i></i>有 ID 客户</div><div class="num">5,852</div><div class="sub">匿名 13.3%</div></div>
+        <div class="kpi"><div class="lab"><i></i>客单价</div><div class="num">£507</div><div class="sub">件单价 £1.76</div></div>
+        <div class="kpi"><div class="lab"><i></i>退货率</div><div class="num">3.61%</div><div class="sub warn">7,406 单</div></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="fighead"><b>销售趋势（按月汇总）</b><span>G01 · 时间型</span></div>
+          <div class="chartbox">
+            <svg viewBox="0 0 520 190" role="img" aria-label="趋势">
+              <defs><linearGradient id="gD" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#6366F1" stop-opacity=".35"/><stop offset="1" stop-color="#6366F1" stop-opacity="0"/>
+              </linearGradient></defs>
+              <g stroke="#EFF1F7"><line x1="0" y1="36" x2="520" y2="36"/><line x1="0" y1="80" x2="520" y2="80"/><line x1="0" y1="124" x2="520" y2="124"/><line x1="0" y1="168" x2="520" y2="168"/></g>
+              <path d="M0 142 L26 124 L52 138 L78 112 L104 120 L130 88 L156 100 L182 76 L208 84 L234 58 L260 66 L286 44 L312 54 L338 32 L364 48 L390 26 L416 52 L442 22 L468 36 L494 14 L520 50 L520 168 L0 168 Z" fill="url(#gD)"/>
+              <path d="M0 142 L26 124 L52 138 L78 112 L104 120 L130 88 L156 100 L182 76 L208 84 L234 58 L260 66 L286 44 L312 54 L338 32 L364 48 L390 26 L416 52 L442 22 L468 36 L494 14 L520 50" fill="none" stroke="#6366F1" stroke-width="2.2" stroke-linejoin="round"/>
+              <g class="ax" fill="#9AA3B8"><text x="0" y="186">2009-12</text><text x="150" y="186">2010-06</text><text x="300" y="186">2010-12</text><text x="450" y="186">2011-08</text></g>
+            </svg>
+          </div>
+        </div>
+        <div class="card">
+          <div class="fighead"><b>哪些市场在贡献销售额</b><span>G02 · 比较型</span></div>
+          <div class="chartbox">
+            <svg viewBox="0 0 420 190" role="img" aria-label="国家">
+              <g class="ax" fill="#6C7590" font-size="10">
+                <text x="0" y="22">英国</text><text x="0" y="50">爱尔兰</text><text x="0" y="78">荷兰</text>
+                <text x="0" y="106">德国</text><text x="0" y="134">法国</text><text x="0" y="162">澳大利亚</text>
+              </g>
+              <g fill="#8B8FF5">
+                <rect x="58" y="12" width="300" height="12" rx="6"/><rect x="58" y="40" width="15" height="12" rx="6"/>
+                <rect x="58" y="68" width="13" height="12" rx="6"/><rect x="58" y="96" width="10" height="12" rx="6"/>
+                <rect x="58" y="124" width="8" height="12" rx="6"/><rect x="58" y="152" width="5" height="12" rx="6"/>
+              </g>
+              <g class="ax" fill="#6366F1" font-size="9.5">
+                <text x="368" y="22">85.7%</text><text x="79" y="50">3.1%</text><text x="77" y="78">2.7%</text>
+                <text x="74" y="106">1.9%</text><text x="72" y="134">1.6%</text><text x="69" y="162">0.8%</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="signals">
+        <div class="row">
+          <div class="sig"><em>SIGNAL 01</em><p>前 5% 客户贡献 52.1% 客户销售额，资源应集中投放。</p></div>
+          <div class="sig"><em>SIGNAL 02</em><p>订单中位 £303、均值 £507，前 1% 大额订单贡献 18.0%。</p></div>
+          <div class="sig"><em>SIGNAL 03</em><p>单价—销量 ρ = -0.42，共变关系，不解释为因果。</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.switcher button'));
+    var stages = Array.prototype.slice.call(document.querySelectorAll('.stage'));
+    function show(v) {
+      stages.forEach(function (s) { s.classList.toggle('on', s.id === 'stage-' + v); });
+      buttons.forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.v === v)); });
+      window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+      if (location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
+    }
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { show(b.dataset.v); });
+    });
+    var initial = (location.hash || '#A').slice(1).toUpperCase();
+    show(['A', 'B', 'C', 'D'].indexOf(initial) >= 0 ? initial : 'A');
+  })();
+</script>
+</body>
+</html>
+

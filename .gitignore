@@ -1,0 +1,28 @@
+# 原始数据（体积大、可重新下载，不进版本库）
+data/raw/
+*.xlsx
+*.zip
+# 但校验哈希要进库：它证明"大家拿到的同一份数据"
+!data/raw/sha256.txt
+
+# 运行产物
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.streamlit/secrets.toml
+server_out.log
+server_err.log
+_srv_out.txt
+_srv_err.txt
+# 地球色块网格的本地缓存（首次运行自动重建，几 MB，不必进库）
+data/cache/
+
+# 时间戳快照包（本地存档，不推仓库）
+snapshots/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

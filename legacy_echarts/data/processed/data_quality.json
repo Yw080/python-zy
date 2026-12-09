@@ -1,0 +1,413 @@
+{
+  "generated_at": "2026-12-07T19:49:54+08:00",
+  "source": {
+    "title": "UCI Online Retail（Alteryx 公开镜像）",
+    "url": "https://oss.alteryx.com/datasets/online-retail-logs-2018-08-28.csv.gz",
+    "landing_page": "https://archive.ics.uci.edu/dataset/352/online+retail",
+    "citation": "Chen, D., Sain, S. L., & Guo, K. (2012). Data mining for the online retail industry: A case study of clustering and predicting future customer value. UCI Machine Learning Repository.",
+    "license": "CC BY 4.0（数据）；代码 MIT",
+    "source_mode": "alteryx-mirror",
+    "price_scale_restored": 1.65,
+    "note": "镜像保留有客户标识的交易；UCI 原始表另有 14 万行匿名交易未包含在镜像中。"
+  },
+  "raw": {
+    "rows": 401604,
+    "orders": 22190,
+    "customers": 4372,
+    "countries": 37,
+    "start": "2010-12-01T08:26:00",
+    "end": "2011-12-09T12:50:00",
+    "missing_by_column": {
+      "InvoiceNo": 0,
+      "StockCode": 0,
+      "Description": 0,
+      "Quantity": 0,
+      "InvoiceDate": 0,
+      "UnitPrice": 0,
+      "CustomerRaw": 0,
+      "Country": 0,
+      "CancelledFlag": 0
+    },
+    "missing_customer_rows": 0
+  },
+  "cleaning": {
+    "steps": [
+      {
+        "step": "剔除无法解析的时间戳",
+        "removed": 0,
+        "remaining": 401604,
+        "reason": "没有时间就无法进入任何趋势或时段分析。"
+      },
+      {
+        "step": "剔除非商品行（邮费/调整/银行费用/折扣）",
+        "removed": 1915,
+        "remaining": 399689,
+        "reason": "非 SKU 行会同时污染销售额与退货率。"
+      },
+      {
+        "step": "剔除零/负单价行",
+        "removed": 33,
+        "remaining": 399656,
+        "reason": "赠品或价格调整无法计算有意义的金额。"
+      },
+      {
+        "step": "剔除数量为 0 的行",
+        "removed": 0,
+        "remaining": 399656,
+        "reason": "既不是销售也不是退货。"
+      },
+      {
+        "step": "按业务主键去重",
+        "removed": 2,
+        "remaining": 399654,
+        "reason": "避免同一发票行被重复计数。"
+      }
+    ],
+    "rows_final": 399654,
+    "sales_rows": 391148,
+    "return_rows": 8506,
+    "orders": 18402,
+    "return_orders": 3383,
+    "customers": 4334,
+    "products": 3659,
+    "return_products": 1915,
+    "countries": 37,
+    "date_start": "2010-12-01T08:26:00",
+    "date_end": "2011-12-09T12:50:00",
+    "sales_amount_gbp": 8736675.79,
+    "return_amount_gbp": 471750.71,
+    "net_revenue_gbp": 8264925.08,
+    "return_rate_pct": 5.4,
+    "return_kind_summary": [
+      {
+        "kind": "取消单",
+        "rows": 8506,
+        "amount_gbp": 471750.71
+      },
+      {
+        "kind": "负数量调整",
+        "rows": 0,
+        "amount_gbp": -0.0
+      }
+    ],
+    "cancel_scale_summary": [
+      {
+        "scale": "单行取消",
+        "rows": 1781,
+        "orders": 1781,
+        "amount_gbp": 306114.12
+      },
+      {
+        "scale": "小单取消",
+        "rows": 3658,
+        "orders": 1338,
+        "amount_gbp": 76633.53
+      },
+      {
+        "scale": "批量取消",
+        "rows": 3067,
+        "orders": 264,
+        "amount_gbp": 89003.06
+      }
+    ],
+    "bulk_sensitivity": {
+      "bulk_sales_rows": 112,
+      "bulk_sales_amount_gbp": 408352.51,
+      "bulk_return_rows": 10,
+      "bulk_return_amount_gbp": 266700.91,
+      "return_rate_excluding_bulk_pct": 2.46,
+      "return_rate_all_pct": 5.4
+    },
+    "retained_bulk_examples": [
+      {
+        "InvoiceNo": "581483",
+        "StockCode": "23843",
+        "Description": "PAPER CRAFT , LITTLE BIRDIE",
+        "Quantity": 80995,
+        "UnitPrice": 2.08,
+        "Country": "United Kingdom"
+      },
+      {
+        "InvoiceNo": "541431",
+        "StockCode": "23166",
+        "Description": "MEDIUM CERAMIC TOP STORAGE JAR",
+        "Quantity": 74215,
+        "UnitPrice": 1.04,
+        "Country": "United Kingdom"
+      },
+      {
+        "InvoiceNo": "573008",
+        "StockCode": "84077",
+        "Description": "WORLD WAR 2 GLIDERS ASSTD DESIGNS",
+        "Quantity": 4800,
+        "UnitPrice": 0.21,
+        "Country": "United Kingdom"
+      },
+      {
+        "InvoiceNo": "554868",
+        "StockCode": "22197",
+        "Description": "SMALL POPCORN HOLDER",
+        "Quantity": 4300,
+        "UnitPrice": 0.72,
+        "Country": "United Kingdom"
+      },
+      {
+        "InvoiceNo": "544612",
+        "StockCode": "22053",
+        "Description": "EMPIRE DESIGN ROSETTE",
+        "Quantity": 3906,
+        "UnitPrice": 0.82,
+        "Country": "United Kingdom"
+      }
+    ],
+    "largest_return_examples": [
+      {
+        "InvoiceNo": "C581484",
+        "StockCode": "23843",
+        "Description": "PAPER CRAFT , LITTLE BIRDIE",
+        "Quantity": -80995,
+        "UnitPrice": 2.08,
+        "Country": "United Kingdom",
+        "ReturnKind": "取消单"
+      },
+      {
+        "InvoiceNo": "C541433",
+        "StockCode": "23166",
+        "Description": "MEDIUM CERAMIC TOP STORAGE JAR",
+        "Quantity": -74215,
+        "UnitPrice": 1.04,
+        "Country": "United Kingdom",
+        "ReturnKind": "取消单"
+      },
+      {
+        "InvoiceNo": "C550456",
+        "StockCode": "21108",
+        "Description": "FAIRY CAKE FLANNEL ASSORTED COLOUR",
+        "Quantity": -3114,
+        "UnitPrice": 2.1,
+        "Country": "United Kingdom",
+        "ReturnKind": "取消单"
+      },
+      {
+        "InvoiceNo": "C550456",
+        "StockCode": "85123A",
+        "Description": "WHITE HANGING HEART T-LIGHT HOLDER",
+        "Quantity": -1930,
+        "UnitPrice": 2.55,
+        "Country": "United Kingdom",
+        "ReturnKind": "取消单"
+      },
+      {
+        "InvoiceNo": "C550456",
+        "StockCode": "48185",
+        "Description": "DOORMAT FAIRY CAKE",
+        "Quantity": -670,
+        "UnitPrice": 6.75,
+        "Country": "United Kingdom",
+        "ReturnKind": "取消单"
+      }
+    ]
+  },
+  "fields": [
+    {
+      "name": "InvoiceNo",
+      "type": "string",
+      "meaning": "发票号；C 开头表示取消发票。",
+      "source": "UCI InvoiceNo"
+    },
+    {
+      "name": "StockCode",
+      "type": "string",
+      "meaning": "商品编码，一个编码对应一个 SKU。",
+      "source": "UCI StockCode"
+    },
+    {
+      "name": "Description",
+      "type": "string",
+      "meaning": "商品描述；缺失时填 UNKNOWN PRODUCT 并保留编码。",
+      "source": "UCI Description"
+    },
+    {
+      "name": "Quantity",
+      "type": "integer",
+      "meaning": "件数；负数表示退货或冲销。",
+      "source": "UCI Quantity"
+    },
+    {
+      "name": "InvoiceDate",
+      "type": "datetime",
+      "meaning": "开票时间，精度到分钟。",
+      "source": "UCI InvoiceDate"
+    },
+    {
+      "name": "UnitPrice",
+      "type": "float",
+      "meaning": "单价（英镑），已按 1.65 还原镜像价格。",
+      "source": "UCI UnitPrice"
+    },
+    {
+      "name": "CustomerKey",
+      "type": "string",
+      "meaning": "顾客标识的哈希键，不含姓名。",
+      "source": "派生字段"
+    },
+    {
+      "name": "Country",
+      "type": "string",
+      "meaning": "顾客所在国家；EIRE/USA/RSA 已标准化。",
+      "source": "UCI Country"
+    },
+    {
+      "name": "Region",
+      "type": "string",
+      "meaning": "国家归并的大区。",
+      "source": "派生字段"
+    },
+    {
+      "name": "LineAmount",
+      "type": "float",
+      "meaning": "行金额 = Quantity × UnitPrice；退货行为负。",
+      "source": "派生字段"
+    },
+    {
+      "name": "IsReturn",
+      "type": "boolean",
+      "meaning": "是否退货/取消行，是本作品的核心标记。",
+      "source": "派生字段"
+    },
+    {
+      "name": "ReturnKind",
+      "type": "string",
+      "meaning": "取消单 / 负数量调整 / 正常销售。",
+      "source": "派生字段"
+    },
+    {
+      "name": "CancelScale",
+      "type": "string",
+      "meaning": "取消发票的规模：单行 / 小单（2–5 行）/ 批量（6 行以上）。",
+      "source": "派生字段"
+    },
+    {
+      "name": "PriceBand",
+      "type": "string",
+      "meaning": "按单价划分的价格带。",
+      "source": "派生字段"
+    },
+    {
+      "name": "YearMonth",
+      "type": "string",
+      "meaning": "YYYY-MM 月份键。",
+      "source": "派生字段"
+    },
+    {
+      "name": "Date",
+      "type": "string",
+      "meaning": "YYYY-MM-DD 日期键，用于日历热力图。",
+      "source": "派生字段"
+    },
+    {
+      "name": "Weekday",
+      "type": "integer",
+      "meaning": "星期，0=周一。",
+      "source": "派生字段"
+    },
+    {
+      "name": "Hour",
+      "type": "integer",
+      "meaning": "小时，0–23。",
+      "source": "派生字段"
+    }
+  ],
+  "quality_notes": [
+    "退货行没有原订单号，无法做订单级因果归因；本作品所有退货率都是聚合口径，不写成'某单被退'。",
+    "取消单与负数量调整合并进退货额，但分开展示，避免把两种业务动作混为一谈。",
+    "描述缺失用 UNKNOWN PRODUCT 占位而不删行，是为了保留商品编码维度的金额。",
+    "数据结束于 2011-12-09，12 月是不完整月份，月度趋势的最后一点需要标注。",
+    "金额单位为英镑；不做汇率换算，避免引入额外假设。"
+  ],
+  "rfm": {
+    "snapshot_date": "2011-12-10",
+    "thresholds": {
+      "recency_days_median": 50.0,
+      "frequency_median": 2.0,
+      "monetary_gbp_median": 662.57
+    },
+    "definition": {
+      "重要价值客户": "近期购买、频次高、金额高，是核心 VIP 客群。",
+      "重要保持客户": "高价值但近期未购买，需要重点唤醒。",
+      "重要发展客户": "高金额但频次偏低，具备提升复购的空间。",
+      "重要挽留客户": "高金额但久未购买且频次低，存在流失风险。",
+      "一般价值客户": "近期活跃、频次高但金额有限，适合提升客单。",
+      "一般保持客户": "频次高但近期沉默，适合低成本触达。",
+      "一般发展客户": "近期有购买但频次和金额均偏低，处于培育期。",
+      "一般挽留客户": "三项指标均偏低，建议控制营销成本。"
+    },
+    "segments": [
+      {
+        "Segment": "重要价值客户",
+        "customers": 1424,
+        "revenue": 6664545.52,
+        "avg_monetary": 4680.16,
+        "avg_frequency": 8.76,
+        "revenue_share_pct": 76.28
+      },
+      {
+        "Segment": "重要保持客户",
+        "customers": 597,
+        "revenue": 1110614.19,
+        "avg_monetary": 1860.33,
+        "avg_frequency": 4.02,
+        "revenue_share_pct": 12.71
+      },
+      {
+        "Segment": "重要发展客户",
+        "customers": 23,
+        "revenue": 32048.83,
+        "avg_monetary": 1393.43,
+        "avg_frequency": 1.0,
+        "revenue_share_pct": 0.37
+      },
+      {
+        "Segment": "重要挽留客户",
+        "customers": 123,
+        "revenue": 244293.41,
+        "avg_monetary": 1986.13,
+        "avg_frequency": 1.0,
+        "revenue_share_pct": 2.8
+      },
+      {
+        "Segment": "一般价值客户",
+        "customers": 381,
+        "revenue": 161378.23,
+        "avg_monetary": 423.56,
+        "avg_frequency": 2.55,
+        "revenue_share_pct": 1.85
+      },
+      {
+        "Segment": "一般保持客户",
+        "customers": 427,
+        "revenue": 173531.95,
+        "avg_monetary": 406.4,
+        "avg_frequency": 2.45,
+        "revenue_share_pct": 1.99
+      },
+      {
+        "Segment": "一般发展客户",
+        "customers": 342,
+        "revenue": 92277.85,
+        "avg_monetary": 269.82,
+        "avg_frequency": 1.0,
+        "revenue_share_pct": 1.06
+      },
+      {
+        "Segment": "一般挽留客户",
+        "customers": 1017,
+        "revenue": 257985.81,
+        "avg_monetary": 253.67,
+        "avg_frequency": 1.0,
+        "revenue_share_pct": 2.95
+      }
+    ],
+    "repeat_customer_rate_pct": 65.27
+  }
+}
