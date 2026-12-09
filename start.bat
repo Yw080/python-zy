@@ -6,15 +6,15 @@ cd /d "%~dp0"
 set "APP=app.py"
 set "PORT=8501"
 set "URL=http://127.0.0.1:%PORT%"
-set "VER=v1.10.2"
+set "VER=v1.11.0"
 
 echo ============================================================
 echo   电商销售与用户行为洞察 · Retail Insight  %VER%
 echo   UCI Online Retail II · Streamlit 仪表板
 echo ------------------------------------------------------------
 echo   双击 start.bat       启动在线仪表板（自动开浏览器）
-echo   start.bat report     直接打开离线单文件报告（report en 开英文版）
-echo   start.bat build      重新生成中英两份离线报告后打开
+echo   start.bat report     直接打开离线单文件报告
+echo   start.bat build      重新生成离线报告后打开
 echo   start.bat test       跑一遍单元测试 + 页面自检
 echo   start.bat cache      清掉地球图缓存（下次首屏会多花约 3 秒重算）
 echo ============================================================
@@ -126,7 +126,6 @@ exit /b 0
 
 :report
 set "REPORT=reports\retail_insight_report.html"
-if /i "%~2"=="en" set "REPORT=reports\retail_insight_report_en.html"
 if exist "%REPORT%" (
     echo 打开离线报告：%REPORT%
     start "" "%REPORT%"
@@ -140,7 +139,7 @@ exit /b 1
 set "PY="
 if exist "C:\Users\Administrator\AppData\Local\Programs\Python\Python312\python.exe" set "PY=C:\Users\Administrator\AppData\Local\Programs\Python\Python312\python.exe"
 if not defined PY set "PY=python"
-echo 重新生成离线报告（中文 + 英文，约 10 秒，每份约 6.8 MB）...
+echo 重新生成离线报告（中文，约 8 秒，约 6.8 MB）...
 "%PY%" scripts\build_report.py
 if errorlevel 1 (
     echo [错误] 报告生成失败，请看上面的报错信息。

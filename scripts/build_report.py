@@ -42,8 +42,8 @@ from src.data_clean import build_rfm  # noqa: E402
 from src.sku_zh import sku_name  # noqa: E402
 
 REPORT_PATH = ROOT_DIR / "reports" / "retail_insight_report.html"
-REPORT_PATH_EN = ROOT_DIR / "reports" / "retail_insight_report_en.html"
-VERSION = "v1.10.2"
+
+VERSION = "v1.11.0"
 
 # 页面级补充样式：ui.CSS 里有部分选择器是 Streamlit 专用的，这里补上静态页需要的容器
 EXTRA_CSS = """
@@ -72,8 +72,8 @@ table.tbl td.num, table.tbl th.num { text-align:right; font-variant-numeric:tabu
 
 
 def E(zh: str, en: str) -> str:
-    """报告中数字夹在句中的动态句子：整句翻译表对不上，就在生成处直接分语言。"""
-    return en if i18n.is_en() else zh
+    """历史遗留的分语言句子构造器：英文版已下线，永远取中文。参数 en 保留只为不改调用点。"""
+    return zh
 
 
 def _money(value: float) -> str:
@@ -97,7 +97,7 @@ def _fig_html(fig, first: bool) -> str:
 
     图内标题由卡片头承担，这里用 ``ui.in_card`` 统一去掉，避免重复。
     """
-    return ui.in_card(i18n.fig_en(fig)).to_html(
+    return ui.in_card(fig).to_html(
         full_html=False,
         include_plotlyjs="inline" if first else False,
         config={
@@ -135,16 +135,8 @@ def _table(headers: list[tuple[str, bool]], rows: list[list[str]]) -> str:
     return f'<table class="tbl"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
 
 
-def _lang_switch(lang: str) -> str:
-    """报告版语言开关：中文版与英文版互相跳转（各是一份自包含文件）。"""
-    def a(href: str, text: str, on: bool) -> str:
-        return f'<a href="{href}"{" class=\"on\"" if on else ""}>{text}</a>'
-    return ('<span class="langsw">' + a("retail_insight_report.html", "中文", lang == "zh")
-            + "<i></i>" + a("retail_insight_report_en.html", "EN", lang == "en") + "</span>")
-
-
-def build(start: date | None, end: date | None, lang: str = "zh") -> Path:
-    i18n.set_lang(lang)
+def build(start: date | None, end: date | None) -> Path:
+    i18n.set_lang("zh")
     sales = pd.read_parquet(SALES_PARQUET)
     returns = pd.read_parquet(RETURNS_PARQUET)
     meta = json.loads(QUALITY_JSON.read_text(encoding="utf-8")) if QUALITY_JSON.exists() else {}
@@ -187,7 +179,7 @@ def build(start: date | None, end: date | None, lang: str = "zh") -> Path:
     # ---------------------------------------------------------- 顶部：品牌条 / 英雄区 / 筛选条
     top_html = (
         ui.brand_bar("电商销售与用户行为洞察", "RETAIL INSIGHT · 经营简报",
-                     "UCI ONLINE RETAIL II · OFFLINE REPORT", switch=_lang_switch(lang))
+                     "UCI ONLINE RETAIL II · OFFLINE REPORT")
         + ui.hero_block(
             "EXHIBIT 01", "RETAIL INTELLIGENCE / 2009.12—2011.12",
             "把 106.7 万行真实交易，<br><em>拆成能行动的经营信号。</em>",
@@ -478,7 +470,7 @@ def build(start: date | None, end: date | None, lang: str = "zh") -> Path:
     )
 
     doc = f"""<!DOCTYPE html>
-<html lang="{"en" if lang == "en" else "zh-CN"}"><head><meta charset="utf-8">
+<html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{i18n.tr("电商销售与用户行为洞察 · 离线报告")}</title>
 {ui.CSS}
@@ -495,26 +487,22 @@ def build(start: date | None, end: date | None, lang: str = "zh") -> Path:
 </div>{ui.WHEEL_GATE_HTML}</body></html>
 """
 
-    out = REPORT_PATH_EN if lang == "en" else REPORT_PATH
+    out = REPORT_PATH
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(doc, encoding="utf-8")
     return out
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="生成自包含静态报告")
+    parser = argparse.ArgumentParser(description="生成自包含静态报告（中文单语）")
     parser.add_argument("--start", type=date.fromisoformat, default=None)
     parser.add_argument("--end", type=date.fromisoformat, default=None)
-    parser.add_argument("--lang", choices=["zh", "en", "both"], default="both",
-                        help="zh=只出中文版，en=只出英文版，both=两份都出（默认）")
     args = parser.parse_args()
 
-    langs = ["zh", "en"] if args.lang == "both" else [args.lang]
-    for lang in langs:
-        path = build(args.start, args.end, lang)
-        size_mb = path.stat().st_size / 1024 / 1024
-        print(f"静态报告已生成：{path}")
-        print(f"  体积 {size_mb:.1f} MB（内联 plotly，可离线打开）")
+    path = build(args.start, args.end)
+    size_mb = path.stat().st_size / 1024 / 1024
+    print(f"静态报告已生成：{path}")
+    print(f"  体积 {size_mb:.1f} MB（内联 plotly，可离线打开）")
     return 0
 
 

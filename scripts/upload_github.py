@@ -38,7 +38,7 @@ API = "https://api.github.com"
 INCLUDE = [
     "app.py", "requirements.txt", "start.bat", "README.md", "CHANGELOG.md",
     "LICENSE", "GITEE.md", ".gitignore", ".gitattributes",
-    "src", "tests", "scripts", "docs", "design", "legacy_echarts", "reports",
+    "src", "tests", "scripts", "说明", "design", "legacy_echarts", "reports",
     ".streamlit",
 ]
 # 大小与二进制限制：单个文件 95 MB（GitHub 硬上限 100 MB）
@@ -130,7 +130,7 @@ def main() -> int:
         return 1
 
     owner, name = args.repo.split("/", 1)
-    message = args.message or "feat: 上传电商销售与用户行为洞察 v1.10.2"
+    message = args.message or "feat: 更新到 v1.11.0（下线英文版、削减图表下发量）"
 
     # 1. 仓库存在性
     try:

@@ -250,7 +250,9 @@ class GlobeTests(unittest.TestCase):
 
     def test_world_outline_loaded(self):
         xs, ys, zs = self.ch._world_outlines()
-        self.assertGreater(len(xs), 5000)                # 轮廓确实读了离线数据
+        # 轮廓按 3/4 点抽样（控制下发体积），全量约 3 千多点：只要远大于"空数据"
+        # 就说明确实读到了离线国界文件。
+        self.assertGreater(len(xs), 3000)                # 轮廓确实读了离线数据
 
 
 class MapLegendTests(unittest.TestCase):

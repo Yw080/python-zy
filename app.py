@@ -17,7 +17,6 @@ from __future__ import annotations
 import json
 from datetime import date, timedelta
 from pathlib import Path
-from urllib.parse import urlencode
 
 import pandas as pd
 import streamlit as st
@@ -40,7 +39,6 @@ from src.data_clean import build_rfm
 from src.runtime import load_frames, mode_by
 
 REPORT_HTML = ROOT_DIR / "reports" / "retail_insight_report.html"
-REPORT_HTML_EN = ROOT_DIR / "reports" / "retail_insight_report_en.html"
 
 # ---------------------------------------------------------------- 页面与样式
 st.set_page_config(
@@ -52,44 +50,16 @@ st.set_page_config(
 ui.inject()
 
 # ---------------------------------------------------------------- 语言
-# URL 上的 lang 参数是唯一真源：切换语言时整页重新加载，筛选条件由 URL 一并带过去，
-# 所以切完语言看到的还是同一个视图，只是文案换了。
-i18n.set_lang(st.query_params.get("lang", "zh"))
-st.session_state["lang"] = i18n.get_lang()
-
-# 尽早声明页面语言并关掉浏览器自动翻译：Streamlit 的 index.html 写死 lang="en"，
+# 本作品只出中文版（英文版已下线：词级机翻会把「05 结论」写成半中半英的句子）。
+# 仍要尽早声明页面语言并关掉浏览器自动翻译：Streamlit 的 index.html 写死 lang="en"，
 # 中文页面会被 Edge/Chrome 判定为英文而自动翻译，翻译器重写文本节点后 React 会抛
 # "removeChild 失败"，整块区域变成红色报错（曾出现在 05 结论与口径）。
-ui.browser_hints("en" if i18n.get_lang() == "en" else "zh-CN")
+i18n.set_lang("zh")
+ui.browser_hints("zh-CN")
 
 
-def _lang_href(code: str) -> str:
-    """生成切换语言的链接：保留除 lang 之外的全部筛选参数。"""
-    params: dict[str, str] = {}
-    for key in st.query_params.keys():
-        if key != "lang":
-            params[key] = st.query_params.get(key, "")
-    if code == "en":
-        params["lang"] = "en"
-    return "?" + urlencode(params) if params else "?"
-
-
-def lang_switch() -> str:
-    """右上角的中/EN 开关（两个链接，当前语言高亮）。"""
-    cur = i18n.get_lang()
-    zh_cls = "on" if cur == "zh" else ""
-    en_cls = "on" if cur == "en" else ""
-    return (
-        f'<span class="langsw">'
-        f'<a class="{zh_cls}" href="{_lang_href("zh")}">中文</a>'
-        f'<i></i>'
-        f'<a class="{en_cls}" href="{_lang_href("en")}">EN</a>'
-        f'</span>'
-    )
-
-
-# ---------------------------------------------------------------- 双语渲染包装
-# 页面文案全部走这几个包装：中文原样输出，英文先过 i18n.tr，再把整段 HTML 交给 Streamlit。
+# ---------------------------------------------------------------- 中文渲染包装
+# 页面文案全部走这几个包装（tr 在中文模式下原样返回，留作单一出口便于统一处理）。
 def md(body, **kwargs):
     st.markdown(tr(body), **kwargs)
 
@@ -437,8 +407,7 @@ if "qp_ready" not in st.session_state:
 md(
     ui.brand_bar("电商销售与用户行为洞察",
                  "RETAIL INSIGHT · 经营简报",
-                 "UCI ONLINE RETAIL II · LOCAL ANALYTICS",
-                 switch=lang_switch()),
+                 "UCI ONLINE RETAIL II · LOCAL ANALYTICS"),
     unsafe_allow_html=True,
 )
 
@@ -459,14 +428,13 @@ with st.container(border=True):
         )
     with hdr_r:
         t1, t2 = st.columns(2, gap="small")
-        if t1.button(("Method" if i18n.is_en() else "口径说明"), type="secondary", width="stretch",
+        if t1.button("口径说明", type="secondary", width="stretch",
                      help=tr("数据从哪来、怎么洗、指标怎么算（答辩现场可翻）")):
             show_spec()
-        # 英文界面下载英文版报告（两份内容不同，不能只改文件名）
-        report_file = REPORT_HTML_EN if (i18n.is_en() and REPORT_HTML_EN.exists()) else REPORT_HTML
+        report_file = REPORT_HTML
         if report_file.exists():
             t2.download_button(
-                ("Report" if i18n.is_en() else "离线报告"), data=report_file.read_bytes(),
+                "离线报告", data=report_file.read_bytes(),
                 file_name=report_file.name,
                 mime="text/html",
                 type="secondary", width="stretch",
@@ -575,8 +543,6 @@ k, prev_k = data["k"], data["prev_k"]
 
 # 把当前筛选写回 URL：刷新、分享、答辩时可直接复现同一视图
 _url_params = {"start": str(start_d), "end": str(end_d)}
-if i18n.is_en():
-    _url_params["lang"] = "en"
 if mode == "单日":
     _url_params["mode"] = "day"
 if picked_countries:
@@ -616,9 +582,7 @@ hero_html = ui.hero_block(
     "所有数字随筛选实时重算。",
     [(num(data["rows"]), "有效销售行"),
      (num(k["customers"]), "可识别客户"),
-     # 下钻到单个国家时英文别写成 "1 markets / countries"
-     (num(k["countries"]),
-      "market / country" if (k["countries"] == 1 and i18n.is_en()) else "市场 / 国家"),
+     (num(k["countries"]), "市场 / 国家"),
      (num(k["skus"]), "在售 SKU")],
     window_html,
 )
@@ -1244,7 +1208,7 @@ md(
     unsafe_allow_html=True,
 )
 md(
-    ui.footer("Retail Insight · v1.10.2",
+    ui.footer("Retail Insight · v1.11.0",
               "数据：UCI Machine Learning Repository #502 Online Retail II（CC BY 4.0）· 代码：MIT",
               "本地运行 · 筛选状态写入 URL，可复现"),
     unsafe_allow_html=True,

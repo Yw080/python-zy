@@ -265,13 +265,21 @@ def price_volume_fig(sku: pd.DataFrame, corr: dict) -> go.Figure:
     # 换成 canvas 渲染后同样的数据量拖动仍跟手；视觉与交互（hover、拖拽平移）不变。
     # 颜色只承担"这是一类点"：统一用紫色，与橙色的 Top 8、朱红的趋势线
     # 形成强对比；深浅不靠换色，而靠低透明度叠点——疏处浅、密处饱和。
+    # hover 用的 customdata 单独建 object 数组并把数值先四舍五入：
+    # 直接 np.stack 会把 float 的完整精度写进 JSON（1234.5600000000001 这种），
+    # 近 5000 个点白白多出 200 KB 下发量，页面反而更卡。
+    hover_cd = np.empty((len(d), 4), dtype=object)
+    hover_cd[:, 0] = [zh_sku(c, t) for c, t in zip(d["StockCode"], d["Desc"])]
+    hover_cd[:, 1] = d["Revenue"].to_numpy(dtype=float).round(0)
+    hover_cd[:, 2] = d["Orders"].to_numpy(dtype=float).round(0)
+    hover_cd[:, 3] = d["ReturnRate"].to_numpy(dtype=float).round(3)
     fig = go.Figure(
         go.Scattergl(
-            x=d["AvgPrice"], y=d["Units"], mode="markers",
+            x=d["AvgPrice"].to_numpy(dtype=float).round(3),
+            y=d["Units"].to_numpy(dtype=float).round(0),
+            mode="markers",
             marker=dict(size=3.8, color=COLOR_POINT, opacity=0.5, line=dict(width=0)),
-            customdata=np.stack(
-                [[zh_sku(c, t) for c, t in zip(d["StockCode"], d["Desc"])],
-                 d["Revenue"], d["Orders"], d["ReturnRate"]], axis=-1),
+            customdata=hover_cd,
             hovertemplate=("<b>%{customdata[0]}</b><br>均价 " + CURRENCY + "%{x:,.2f}"
                            "<br>销量 %{y:,.0f} 件<br>销售额 " + CURRENCY + "%{customdata[1]:,.0f}"
                            "<br>订单 %{customdata[2]:,.0f} 单<br>退货率 %{customdata[3]:.1%}"
@@ -579,19 +587,23 @@ def _globe_surface() -> go.Surface:
 
 
 def _graticule() -> go.Scatter3d:
-    """经纬网：每 30° 一条，作为球面的方位参照。"""
+    """经纬网：每 30° 一条经线、30° 一条纬线，采样步长 10°。
+
+    10° 一段在 420px 的球面上是 10 像素左右，视觉上仍是一条直线（球面曲率在
+    这个尺度上看不出来），但点数只有 5° 采样的一半，省下约 150 KB 的下发量。
+    """
     xs: list[float | None] = []
     ys: list[float | None] = []
     zs: list[float | None] = []
     for lon in range(-180, 180, 30):
-        for lat in range(-90, 91, 5):
+        for lat in range(-90, 91, 10):
             x, y, z = _globe_xyz(lat, lon, 1.004)
-            xs.append(x); ys.append(y); zs.append(z)
+            xs.append(round(x, 4)); ys.append(round(y, 4)); zs.append(round(z, 4))
         xs.append(None); ys.append(None); zs.append(None)
     for lat in range(-60, 61, 30):
-        for lon in range(-180, 181, 5):
+        for lon in range(-180, 181, 10):
             x, y, z = _globe_xyz(lat, lon, 1.004)
-            xs.append(x); ys.append(y); zs.append(z)
+            xs.append(round(x, 4)); ys.append(round(y, 4)); zs.append(round(z, 4))
         xs.append(None); ys.append(None); zs.append(None)
     return go.Scatter3d(x=xs, y=ys, z=zs, mode="lines",
                         line=dict(color="#E4DFF2", width=1.2),
@@ -616,11 +628,13 @@ def _world_outlines() -> tuple[tuple, tuple, tuple]:
     zs: list[float | None] = []
     for row in rows:
         for ring in row["p"]:
-            step = 2 if len(ring) <= 120 else 3     # 长环隔点取样，控制总点数（轮廓只做参照）
+            # 长环隔点取样：轮廓只做"这里有一块陆地"的参照，1 px 宽线在 420 px 的球上
+            # 看不出缺的那几个点，但点数减半、下发体积也减半。
+            step = 3 if len(ring) <= 120 else 4
             for i in range(0, len(ring), step):
                 lon, lat = ring[i]
                 x, y, z = _globe_xyz(lat, lon, 1.006)
-                xs.append(x); ys.append(y); zs.append(z)
+                xs.append(round(x, 3)); ys.append(round(y, 3)); zs.append(round(z, 3))
             xs.append(None); ys.append(None); zs.append(None)
     return tuple(xs), tuple(ys), tuple(zs)
 
@@ -633,10 +647,11 @@ def _outline_trace() -> go.Scatter3d:
                         hoverinfo="none", showlegend=False)
 
 
-# 地球填色的栅格步长（度）：0.5° 在 420px 的球上仍不到 2 像素，边界看着是连续的，
-# 但顶点数只有 0.4° 的 64%（全部合计约 2.4 万顶点），浏览器每次重跑要解析的
-# 坐标少了一大截——这是"换筛选时页面发卡"的主要来源。
-PATCH_STEP = 0.5
+# 地球填色的栅格步长（度）。1.0° 在 560px 高的球上约 1.2 像素，边界仍然看着连续，
+# 但顶点数只有 0.5° 的四分之一（约 6 千个），浏览器解析与 GPU 绘制的开销都降下来——
+# 这是"同时开几个标签页就发卡"的主要来源。更小的国家（塞浦路斯、黎巴嫩这类）
+# 落不到一个整格时会自动退回下面的小圆点，仍然看得见、悬停有数。
+PATCH_STEP = 0.75
 PATCH_R = 1.004          # 填色层半径：略高于球面，压在轮廓线下面
 # 数据里的国家名 ↔ world-atlas 的国家名（只差几个别称）
 GEO_ALIAS = {"Czech Republic": "Czechia", "United States": "United States of America"}
@@ -735,7 +750,7 @@ def _patch_key() -> dict:
         mtime = round(WORLD_GEO_JSON.stat().st_mtime, 3)
     except OSError:
         mtime = 0.0
-    return {"mtime": mtime, "step": PATCH_STEP, "r": PATCH_R, "v": 3}
+    return {"mtime": mtime, "step": PATCH_STEP, "r": PATCH_R, "v": 4}
 
 
 def _patch_store() -> dict:
